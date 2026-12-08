@@ -25,7 +25,7 @@ Specs: `mds/PRODUCT_SPEC.md`, `mds/TECH_SPEC.md`, `mds/BUILD_PLAN.md`, `CLAUDE.m
 | 2 | `lib/autosort.ts` + unit tests (`npm test`); editable class + week dropdowns | ✅ done |
 | 3 | Snap from inside a class page (`/snap?classId=…`) files into that class | ✅ done |
 | 4 | Upload photos to `board-photos`, create `notes` + `note_photos` rows | ✅ done |
-| 5 | `/api/notes/generate` (Claude vision) + note page with formulas and code | next |
+| 5 | `/api/notes/generate` (Claude vision) + note page with formulas and code | ✅ done |
 | 6 | Test with real boards from all 4 classes | you |
 
 

@@ -1,0 +1,20 @@
+"use client";
+
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
+import rehypeHighlight from "rehype-highlight";
+import "katex/dist/katex.min.css";
+import "highlight.js/styles/github.css";
+
+/** Renders AI notes: headings, lists, tables, LaTeX formulas and highlighted code. */
+export default function NoteView({ markdown }: { markdown: string }) {
+  return (
+    <article className="note-md rounded-2xl bg-white p-4 shadow-sm">
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex, rehypeHighlight]}>
+        {markdown}
+      </ReactMarkdown>
+    </article>
+  );
+}
