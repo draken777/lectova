@@ -43,7 +43,8 @@ async function AdminContent() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user?.email || !adminEmails().includes(user.email.toLowerCase())) notFound();
+  // Confirmed emails only, so nobody can sign up with an admin's address before it's verified.
+  if (!user?.email || !user.email_confirmed_at || !adminEmails().includes(user.email.toLowerCase())) notFound();
 
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Add SUPABASE_SERVICE_ROLE_KEY in Vercel to see stats.</p>;
