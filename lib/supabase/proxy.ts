@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured } from "@/lib/env";
 
 // Pages anyone can open without logging in.
-const PUBLIC_PATHS = ["/", "/login", "/signup"];
+const PUBLIC_PATHS = ["/", "/login", "/signup", "/privacy", "/terms"];
 const PUBLIC_PREFIXES = ["/auth/", "/s/"]; // /s/<shareId> = shared note (Day 3)
 const AUTH_PAGES = ["/login", "/signup"];
 

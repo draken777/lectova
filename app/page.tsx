@@ -61,6 +61,12 @@ export default function LandingPage() {
           Log in
         </Link>
       </div>
+
+      <footer className="flex justify-center gap-4 text-xs text-muted">
+        <Link href="/privacy">Privacy Policy</Link>
+        <span aria-hidden>·</span>
+        <Link href="/terms">Terms of Service</Link>
+      </footer>
     </main>
   );
 }
