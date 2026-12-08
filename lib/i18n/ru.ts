@@ -162,6 +162,7 @@ const ru: Dict = {
     shareText: (topic: string) => `${topic} — конспект в Lectova`,
   },
   snap: {
+    boardFound: "Доска найдена",
     title: "Сфотографировать доску",
     takePhoto: "Сфотографировать доску",
     takeAnother: "Сделать ещё фото",

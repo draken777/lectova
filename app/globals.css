@@ -53,27 +53,58 @@ button, a { touch-action: manipulation; }
 /* ── Motion (soft fades from "Chalk & Paper" + scanner moments) ── */
 @keyframes lv-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes lv-pop { 0% { opacity: 0; transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
-@keyframes lv-flash { 0% { opacity: 0; } 15% { opacity: 0.9; } 100% { opacity: 0; } }
 @keyframes lv-badge { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
 @keyframes lv-highlight { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
-@keyframes lv-lock-tl { from { transform: translate(-10px, -10px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes lv-lock-tr { from { transform: translate(10px, -10px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes lv-lock-bl { from { transform: translate(-10px, 10px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes lv-lock-br { from { transform: translate(10px, 10px); opacity: 0; } to { transform: none; opacity: 1; } }
-@keyframes lv-lock-out { to { opacity: 0; } }
 
 /* Fade + rise on mount. Stagger with style={{ animationDelay }}. */
 .lv-rise { animation: lv-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 
-/* A freshly added board photo: corners lock on, flash, settle into the tray. */
+/* A freshly added board photo settles into the grid. */
 .lv-photo-in { animation: lv-pop 0.45s cubic-bezier(0.3, 0.9, 0.3, 1) both; }
-.lv-photo-in .lv-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: lv-flash 0.55s 0.35s ease-out both; }
-.lv-corner { position: absolute; width: 16px; height: 16px; border: 3px solid var(--color-brand-300); pointer-events: none; }
-.lv-corner.tl { top: 6px; left: 6px; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; animation: lv-lock-tl 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both, lv-lock-out 0.3s 1.1s forwards; }
-.lv-corner.tr { top: 6px; right: 6px; border-left: 0; border-bottom: 0; border-top-right-radius: 6px; animation: lv-lock-tr 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both, lv-lock-out 0.3s 1.1s forwards; }
-.lv-corner.bl { bottom: 6px; left: 6px; border-right: 0; border-top: 0; border-bottom-left-radius: 6px; animation: lv-lock-bl 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both, lv-lock-out 0.3s 1.1s forwards; }
-.lv-corner.br { bottom: 6px; right: 6px; border-left: 0; border-top: 0; border-bottom-right-radius: 6px; animation: lv-lock-br 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both, lv-lock-out 0.3s 1.1s forwards; }
 .lv-badge { animation: lv-badge 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+
+/* Photo scan (full screen, ~2.3s after a photo is added): corners slide in and lock on the photo,
+   "Board found", camera flash, then the photo shrinks and flies into the tray. Tap to skip. */
+@keyframes lv-scan-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lv-scan-out { to { opacity: 0; visibility: hidden; } }
+@keyframes lv-lock-tl { from { transform: translate(-22px, -90px); } to { transform: none; } }
+@keyframes lv-lock-tr { from { transform: translate(22px, -90px); } to { transform: none; } }
+@keyframes lv-lock-bl { from { transform: translate(-22px, 140px); } to { transform: none; } }
+@keyframes lv-lock-br { from { transform: translate(22px, 140px); } to { transform: none; } }
+@keyframes lv-tint { to { border-color: #8f80ff; } }
+@keyframes lv-pill { from { opacity: 0; transform: translate(-50%, -8px) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes lv-flash { 0% { opacity: 0; } 12% { opacity: 0.95; } 100% { opacity: 0; } }
+@keyframes lv-fly { from { transform: none; } to { transform: translate(var(--fly-x), var(--fly-y)) scale(0.16); border-radius: 40px; } }
+@keyframes lv-hide { to { opacity: 0; } }
+.lv-scan { position: fixed; inset: 0; z-index: 50; background: #0d0f12;
+  animation: lv-scan-in 0.15s ease both, lv-scan-out 0.3s 2s ease forwards; }
+.lv-scan-photo { --w: min(calc(100vw - 56px), 420px); position: absolute; left: 50%; top: 50%; width: var(--w); aspect-ratio: 4 / 3;
+  margin-left: calc(var(--w) / -2); margin-top: calc(var(--w) * -0.42);
+  --fly-x: calc(44px - 50vw); --fly-y: calc(50vh - 50px);
+  animation: lv-fly 0.65s cubic-bezier(0.5, 0, 0.3, 1) 1.15s both; }
+.lv-scan-photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; }
+.lv-scan-corner { position: absolute; width: 34px; height: 34px; border: 4px solid #fff; border-radius: 4px; }
+.lv-scan-corner.tl { top: -6px; left: -6px; border-right: 0; border-bottom: 0; }
+.lv-scan-corner.tr { top: -6px; right: -6px; border-left: 0; border-bottom: 0; }
+.lv-scan-corner.bl { bottom: -6px; left: -6px; border-right: 0; border-top: 0; }
+.lv-scan-corner.br { bottom: -6px; right: -6px; border-left: 0; border-top: 0; }
+.lv-scan-corner { animation: 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) 0.15s both, lv-tint 0.2s 0.75s forwards, lv-hide 0.2s 1.1s forwards; }
+.lv-scan-corner.tl { animation-name: lv-lock-tl, lv-tint, lv-hide; }
+.lv-scan-corner.tr { animation-name: lv-lock-tr, lv-tint, lv-hide; }
+.lv-scan-corner.bl { animation-name: lv-lock-bl, lv-tint, lv-hide; }
+.lv-scan-corner.br { animation-name: lv-lock-br, lv-tint, lv-hide; }
+.lv-scan-pill { position: absolute; left: 50%; bottom: calc(100% + 18px); white-space: nowrap; border-radius: 999px;
+  background: rgb(109 93 240 / 0.95); color: #fff; font-size: 13px; font-weight: 600; padding: 7px 14px;
+  animation: lv-pill 0.35s 0.75s both, lv-hide 0.2s 1.1s forwards; }
+.lv-scan-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; animation: lv-flash 0.5s 1s both; }
+.lv-scan-tray { position: absolute; left: 18px; bottom: max(40px, env(safe-area-inset-bottom)); width: 52px; height: 52px;
+  border-radius: 12px; border: 3px solid #fff; overflow: hidden; animation: lv-scan-in 0.01s 1.75s both; }
+.lv-scan-tray img { width: 100%; height: 100%; object-fit: cover; }
+.lv-scan-badge { position: absolute; left: 56px; bottom: calc(max(40px, env(safe-area-inset-bottom)) + 42px); width: 24px; height: 24px; border-radius: 50%;
+  background: var(--color-brand-500); color: #fff; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  animation: lv-badge 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) 1.8s both; }
+.lv-scan-shutter { position: absolute; left: 50%; bottom: max(34px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: 72px; height: 72px; border-radius: 50%; border: 5px solid #fff; background: rgb(255 255 255 / 0.25); }
 
 /* AI reading: the little chalkboard writes its lines, then wipes and starts again (3.6s loop). */
 @keyframes lv-chalk-0 { 0%, 0.0% { transform: scaleX(0); opacity: 1; } 19.4%, 90% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
@@ -85,12 +116,12 @@ button, a { touch-action: manipulation; }
 .lv-chalk-line:nth-child(3) { animation-name: lv-chalk-2; }
 .lv-chalk-line:nth-child(4) { animation-name: lv-chalk-3; }
 @keyframes lv-chalk-stick {
-  0% { left: 16px; top: 22px; } 19.4% { left: 136px; top: 22px; }
-  19.5% { left: 16px; top: 42px; } 38.9% { left: 112px; top: 42px; }
-  39% { left: 16px; top: 62px; } 58.3% { left: 144px; top: 62px; }
-  58.4% { left: 16px; top: 82px; } 77.8%, 100% { left: 96px; top: 82px; }
+  0% { left: 16px; top: 22px; } 19.4% { left: 140px; top: 22px; }
+  19.5% { left: 16px; top: 44px; } 38.9% { left: 120px; top: 44px; }
+  39% { left: 16px; top: 66px; } 58.3% { left: 150px; top: 66px; }
+  58.4% { left: 16px; top: 88px; } 77.8%, 100% { left: 100px; top: 88px; }
 }
-.lv-chalk-stick { transform: rotate(-25deg) translate(2px, -4px); animation: lv-chalk-stick 3.6s linear infinite; }
+.lv-chalk-stick { transform: rotate(-25deg) translate(4px, 6px); animation: lv-chalk-stick 3.6s linear infinite; }
 
 /* Note reveal: blocks appear one after another; formulas get a highlighter swipe. */
 .lv-reveal > * { animation: lv-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -110,8 +141,8 @@ button, a { touch-action: manipulation; }
   background-size: 0 100%; animation: lv-highlight 0.7s 1.2s ease forwards; }
 
 @media (prefers-reduced-motion: reduce) {
-  .lv-rise, .lv-photo-in, .lv-badge, .lv-reveal > *, .lv-corner, .lv-photo-in .lv-flash { animation: none !important; }
-  .lv-corner, .lv-photo-in .lv-flash { display: none; }
+  .lv-rise, .lv-photo-in, .lv-badge, .lv-reveal > * { animation: none !important; }
+  .lv-scan { display: none; }
   .lv-chalk-line { animation: none !important; }
   .lv-chalk-stick { display: none; }
   .lv-reveal .katex-display > .katex > .katex-html { animation: none; background-size: 100% 100%; }
