@@ -16,7 +16,7 @@ sessions; test on your real phone after every block.
 - [ ] Send the survey to all 4 class group chats (PITCH_AND_USERS.md §3)
 - [ ] Accounts: GitHub, Vercel, Supabase, Anthropic Console (API key + ~$5 credit)
 
-> Prompt 1: "Read CLAUDE.md, PRODUCT_SPEC.md and TECH_SPEC.md. We are on Day 1
+> Prompt 1: "Read CLAUDE.md, mds/PRODUCT_SPEC.md and mds/TECH_SPEC.md. We are on Day 1
 > of a 3-day build. Set up a Next.js App Router project with TypeScript and
 > Tailwind, the folder structure from TECH_SPEC, Supabase client helpers and
 > .env.example. Give me exact steps to run it locally and deploy to Vercel."

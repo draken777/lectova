@@ -1,7 +1,7 @@
 # BoardSnap
 
 Snap the whiteboard → get exam-ready notes, filed by Class → Week → Topic.
-Specs: `PRODUCT_SPEC.md`, `TECH_SPEC.md`, `BUILD_PLAN.md`, `CLAUDE.md`.
+Specs: `mds/PRODUCT_SPEC.md`, `mds/TECH_SPEC.md`, `mds/BUILD_PLAN.md`, `CLAUDE.md`.
 
 ## Day 1 milestone — "log in and add your classes"
 

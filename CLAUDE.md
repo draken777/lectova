@@ -9,9 +9,9 @@ exam-ready notes and files them automatically under **Class → Week → Topic**
 At the end of the semester students revise from these notes in **Exam mode**.
 
 Read these files before writing code:
-- `PRODUCT_SPEC.md` — what the app does, screens, user flows
-- `TECH_SPEC.md` — stack, database schema, API routes, AI prompt
-- `BUILD_PLAN.md` — day-by-day plan; always check which day we are on
+- `mds/PRODUCT_SPEC.md` — what the app does, screens, user flows
+- `mds/TECH_SPEC.md` — stack, database schema, API routes, AI prompt
+- `mds/BUILD_PLAN.md` — day-by-day plan; always check which day we are on
 
 ## Context
 - This is a university entrepreneurship final project. **The app must be built and
@@ -21,7 +21,7 @@ Read these files before writing code:
 - The goal is a **working live demo + real student users**, not a perfect product.
 
 ## Rules for Claude
-1. **Scope discipline.** Build only what the current day in `BUILD_PLAN.md` needs.
+1. **Scope discipline.** Build only what the current day in `mds/BUILD_PLAN.md` needs.
    If I ask for something outside the MVP, remind me and ask if I'm sure.
 2. **Mobile first.** Every screen must work well on a phone (375px wide) first.
 3. **Simple over clever.** Prefer boring, well-known solutions. No microservices,
@@ -35,7 +35,7 @@ Read these files before writing code:
    failed, AI failed — try again), never a blank screen.
 8. **TypeScript strict**, small components, one feature per file where reasonable.
 
-## Tech stack (summary — details in TECH_SPEC.md)
+## Tech stack (summary — details in mds/TECH_SPEC.md)
 - Next.js (App Router) + TypeScript + Tailwind CSS
 - Supabase: Auth, Postgres, Storage (for board photos)
 - Claude API (vision) to convert board photos → notes (`@anthropic-ai/sdk`)
