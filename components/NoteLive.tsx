@@ -30,6 +30,7 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   // Poll while processing.
@@ -50,6 +51,8 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
 
   const generate = useCallback(async () => {
     setRetrying(true);
+    setNotice(null);
+    const before = note;
     setNote((n) => ({ ...n, status: "processing", error: null, updated_at: new Date().toISOString() }));
     try {
       const res = await fetch("/api/notes/generate", {
@@ -58,15 +61,21 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
         body: JSON.stringify({ noteId }),
       });
       if (!res.ok) {
-        const body = (await res.json().catch(() => ({}))) as { error?: string };
-        setNote((n) => ({ ...n, status: "failed", error: body.error ?? t.note.aiFailed }));
+        const body = (await res.json().catch(() => ({}))) as { error?: string; limit?: boolean };
+        if (body.limit && before.content_md) {
+          // Daily limit on a finished note: keep showing it, explain why nothing changed.
+          setNote(before);
+          setNotice(body.error ?? null);
+        } else {
+          setNote((n) => ({ ...n, status: "failed", error: body.error ?? t.note.aiFailed }));
+        }
       }
     } catch {
       setNote((n) => ({ ...n, status: "failed", error: t.common.noInternet }));
     } finally {
       setRetrying(false);
     }
-  }, [noteId, t]);
+  }, [noteId, t, note]);
 
   const stuck =
     note.status === "processing" &&
@@ -126,6 +135,7 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
+      {notice && <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">{notice}</p>}
       <NoteActions
         note={meta}
         classes={classes}

@@ -96,6 +96,7 @@ async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["pa
           topic: note.topic,
           photoPaths: paths,
           language: toNoteLanguage((note as { language?: string }).language),
+          shareId: (note as { share_id?: string | null }).share_id ?? null,
         }}
       />
       </main>

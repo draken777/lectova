@@ -9,8 +9,10 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "lat
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin", "latin-ext", "cyrillic"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.lectova.app"),
   title: "Lectova",
   description: "Snap the whiteboard. Get exam-ready notes, sorted by class and week.",
+  openGraph: { siteName: "Lectova", type: "website" },
 };
 
 export const viewport: Viewport = {

@@ -148,3 +148,15 @@ create policy "update own board photos" on storage.objects for update to authent
 
 create policy "delete own board photos" on storage.objects for delete to authenticated
   using (bucket_id = 'board-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- ─────────────── Daily free-notes limit (see DAILY_NOTE_LIMIT) ───────────────
+create table ai_usage (
+  id bigint generated always as identity primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  created_at timestamptz not null default now()
+);
+create index ai_usage_user_time on ai_usage (user_id, created_at);
+alter table ai_usage enable row level security;
+create policy "read own usage" on ai_usage for select to authenticated using (auth.uid() = user_id);
+create policy "add own usage" on ai_usage for insert to authenticated with check (auth.uid() = user_id);
+grant select, insert on ai_usage to authenticated;

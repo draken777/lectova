@@ -17,9 +17,16 @@ export type NoteMeta = {
   topic: string | null;
   photoPaths: string[];
   language: NoteLanguage;
+  shareId: string | null;
 };
 
-type Mode = "menu" | "rename" | "move" | "language" | "delete";
+/** 20 random letters/digits: unguessable, works on http too (unlike crypto.randomUUID). */
+function randomShareId() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  return Array.from(crypto.getRandomValues(new Uint8Array(20)), (b) => chars[b % chars.length]).join("");
+}
+
+type Mode = "menu" | "rename" | "move" | "language" | "share" | "delete";
 
 type Props = {
   note: NoteMeta;
@@ -38,6 +45,9 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
   const [classId, setClassId] = useState(note.classId);
   const [week, setWeek] = useState(note.weekNumber);
   const [language, setLanguage] = useState<NoteLanguage>(note.language);
+  const [shareId, setShareId] = useState<string | null>(note.shareId);
+  const [copied, setCopied] = useState(false);
+  const shareUrl = shareId && typeof window !== "undefined" ? `${window.location.origin}/s/${shareId}` : "";
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,6 +79,31 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
     window.print();
   }
 
+  /** Turn the public link on (new random id) or off (null). */
+  async function setSharing(on: boolean) {
+    setSaving(true);
+    setError(null);
+    const next = on ? randomShareId() : null;
+    const { error } = await createClient().from("notes").update({ share_id: next }).eq("id", note.id);
+    setSaving(false);
+    if (error) return setError(t.share.error);
+    setShareId(next);
+    setCopied(false);
+  }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+    } catch {
+      window.prompt(t.share.copy, shareUrl); // old browsers / http: let them copy by hand
+    }
+  }
+
+  async function nativeShare() {
+    await navigator.share({ title: note.topic ?? "Lectova", text: t.share.shareText(note.topic ?? "Lectova"), url: shareUrl }).catch(() => {});
+  }
+
   async function remove() {
     setSaving(true);
     setError(null);
@@ -90,6 +125,9 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
     <div className="flex flex-col gap-3 print:hidden">
       {mode === "menu" && (
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          <button type="button" className={chip} onClick={() => setMode("share")} disabled={busy}>
+            {t.note.share}
+          </button>
           <button type="button" className={chip} onClick={downloadPdf} disabled={busy}>
             {t.note.pdf}
           </button>
@@ -196,6 +234,50 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
               {saving ? t.common.saving : t.note.rewriteButton(NOTE_LANGUAGES.find((l) => l.code === language)?.label ?? "")}
             </button>
           </div>
+        </div>
+      )}
+
+      {mode === "share" && (
+        <div className={`${card} flex flex-col gap-3 p-4`}>
+          <p className="font-semibold">{t.share.title}</p>
+          <p className="text-xs text-muted">{t.share.help}</p>
+          {shareId ? (
+            <>
+              <input readOnly value={shareUrl} onFocus={(e) => e.target.select()} className={`${inputClass} text-sm`} />
+              <div className="flex gap-2">
+                <button type="button" className={`${primaryButton} flex-1`} onClick={copyLink}>
+                  {copied ? t.share.copied : t.share.copy}
+                </button>
+                {typeof navigator !== "undefined" && "share" in navigator && (
+                  <button type="button" className={`${secondaryButton} flex-1`} onClick={nativeShare}>
+                    {t.share.shareVia}
+                  </button>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setMode("menu")}>
+                  {t.common.done}
+                </button>
+                <button
+                  type="button"
+                  className="h-12 flex-1 rounded-xl text-sm font-semibold text-red-600 active:bg-red-50 disabled:opacity-60"
+                  disabled={saving}
+                  onClick={() => setSharing(false)}
+                >
+                  {saving ? t.share.stopping : t.share.stop}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="flex gap-2">
+              <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setMode("menu")}>
+                {t.common.cancel}
+              </button>
+              <button type="button" className={`${primaryButton} flex-[2]`} disabled={saving} onClick={() => setSharing(true)}>
+                {saving ? t.share.creating : t.share.create}
+              </button>
+            </div>
+          )}
         </div>
       )}
 

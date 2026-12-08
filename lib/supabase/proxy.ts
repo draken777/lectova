@@ -5,7 +5,7 @@ import { isSupabaseConfigured } from "@/lib/env";
 
 // Pages anyone can open without logging in.
 const PUBLIC_PATHS = ["/", "/login", "/signup", "/privacy", "/terms"];
-const PUBLIC_PREFIXES = ["/auth/", "/s/"]; // /s/<shareId> = shared note (Day 3)
+const PUBLIC_PREFIXES = ["/auth/", "/s/", "/opengraph-image"]; // /s/<shareId> = shared note
 const AUTH_PAGES = ["/login", "/signup"];
 
 function isPublic(pathname: string) {

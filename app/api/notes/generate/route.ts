@@ -8,6 +8,9 @@ import { boardToNotes, FriendlyAIError, isAIConfigured, type BoardImage } from "
 
 export const maxDuration = 60;
 
+/** Free AI notes per user per 24 hours (new notes + regenerations). Change with DAILY_NOTE_LIMIT. */
+const DAILY_LIMIT = Number(process.env.DAILY_NOTE_LIMIT) || 10;
+
 export async function POST(request: NextRequest) {
   const body = (await request.json().catch(() => null)) as { noteId?: unknown } | null;
   const noteId = typeof body?.noteId === "string" ? body.noteId : null;
@@ -27,6 +30,20 @@ export async function POST(request: NextRequest) {
     .eq("id", noteId)
     .maybeSingle();
   if (!note) return NextResponse.json({ error: e.notFound }, { status: 404 });
+
+  // Cost control: count AI runs in the last 24 hours. If the table is missing, don't block anyone.
+  // Checked before touching the note, so a finished note stays readable when the limit is hit.
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { count, error: usageError } = await supabase
+    .from("ai_usage")
+    .select("id", { count: "exact", head: true })
+    .gte("created_at", since);
+  if (usageError) console.warn("[notes/generate] usage check skipped:", usageError.message);
+  else if ((count ?? 0) >= DAILY_LIMIT) {
+    const message = e.limit(DAILY_LIMIT);
+    if (!note.content_md) await supabase.from("notes").update({ status: "failed", error: message }).eq("id", noteId);
+    return NextResponse.json({ error: message, limit: true }, { status: 429 });
+  }
 
   await supabase.from("notes").update({ status: "processing", error: null }).eq("id", noteId);
 
@@ -55,6 +72,8 @@ export async function POST(request: NextRequest) {
 
   const classInfo = note.classes as unknown as { name: string } | { name: string }[] | null;
   const className = (Array.isArray(classInfo) ? classInfo[0]?.name : classInfo?.name) ?? "Unknown class";
+
+  await supabase.from("ai_usage").insert({ user_id: user.id });
 
   try {
     const { markdown, title } = await boardToNotes({
