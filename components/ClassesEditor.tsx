@@ -78,7 +78,7 @@ export default function ClassesEditor({ onChange }: Props) {
     update(classes.filter((c) => c.id !== id));
   }
 
-  if (loading) return <p className="text-gray-400">Loading…</p>;
+  if (loading) return <p className="text-muted/70">Loading…</p>;
 
   return (
     <div className="flex flex-col gap-4">
@@ -87,15 +87,19 @@ export default function ClassesEditor({ onChange }: Props) {
           {classes.map((c) => (
             <li
               key={c.id}
-              className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm"
-              style={{ borderLeft: `6px solid ${c.color}` }}
+              className="flex items-center gap-3 rounded-2xl border border-black/5 bg-white p-3 shadow-card"
             >
-              <span className="text-2xl">{c.emoji}</span>
+              <span
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl"
+                style={{ backgroundColor: c.color }}
+              >
+                {c.emoji}
+              </span>
               <span className="flex-1 font-semibold">{c.name}</span>
               <button
                 type="button"
                 onClick={() => removeClass(c.id)}
-                className="text-sm text-red-600"
+                className="rounded-full px-3 py-1.5 text-sm font-semibold text-red-600 active:bg-red-50"
               >
                 {confirmDelete === c.id ? "Tap again to delete" : "Delete"}
               </button>
@@ -104,7 +108,7 @@ export default function ClassesEditor({ onChange }: Props) {
         </ul>
       )}
 
-      <form onSubmit={addClass} className="flex flex-col gap-3 rounded-xl border border-gray-200 bg-white p-4">
+      <form onSubmit={addClass} className="flex flex-col gap-3 rounded-2xl border border-dashed border-black/15 bg-white/60 p-4">
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -119,7 +123,7 @@ export default function ClassesEditor({ onChange }: Props) {
               type="button"
               onClick={() => setEmoji(em)}
               aria-pressed={emoji === em}
-              className={`h-10 w-10 rounded-lg text-xl ${emoji === em ? "bg-indigo-100 ring-2 ring-indigo-500" : "bg-gray-100"}`}
+              className={`h-10 w-10 rounded-lg text-xl ${emoji === em ? "bg-brand-100 ring-2 ring-brand-500" : "bg-paper"}`}
             >
               {em}
             </button>
@@ -133,7 +137,7 @@ export default function ClassesEditor({ onChange }: Props) {
               onClick={() => setColor(col)}
               aria-label={`Color ${col}`}
               aria-pressed={color === col}
-              className={`h-8 w-8 rounded-full ${color === col ? "ring-2 ring-gray-900 ring-offset-2" : ""}`}
+              className={`h-8 w-8 rounded-full ${color === col ? "ring-2 ring-ink ring-offset-2" : ""}`}
               style={{ backgroundColor: col }}
             />
           ))}

@@ -7,7 +7,7 @@ function Notice() {
   const params = useSearchParams();
   if (params.get("error") !== "auth") return null;
   return (
-    <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+    <p className="rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700">
       That sign-in link didn&apos;t work or has expired. Please try again.
     </p>
   );

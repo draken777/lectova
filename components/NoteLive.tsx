@@ -76,7 +76,7 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
 
   if (note.status === "failed" || stuck || !note.content_md) {
     return (
-      <div className="flex flex-col gap-3 rounded-2xl bg-red-50 p-5">
+      <div className="flex flex-col gap-3 rounded-2xl border border-red-100 bg-red-50 p-5">
         <p className="font-semibold text-red-800">Couldn&apos;t make notes from these photos.</p>
         <p className="text-sm text-red-700">
           {stuck ? "This is taking too long. Something went wrong." : note.error ?? "Something went wrong."}
@@ -101,13 +101,13 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
   if (editing) {
     return (
       <div className="flex flex-col gap-3">
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-muted">
           Edit the text below. Formulas use $…$ (inline) or $$…$$ (own line).
         </p>
         <textarea
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          className="min-h-[60vh] w-full rounded-xl border border-gray-300 bg-white p-3 font-mono text-sm"
+          className="min-h-[60vh] w-full rounded-2xl border border-black/10 bg-white p-4 font-mono text-sm leading-relaxed shadow-card outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
         />
         {saveError && <p className={errorText}>{saveError}</p>}
         <div className="sticky bottom-3 flex gap-2">

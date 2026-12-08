@@ -1,16 +1,28 @@
 import Link from "next/link";
 
-/** Big floating camera button (bottom right). Pass classId to file the photo into that class. */
-export default function SnapButton({ classId }: { classId?: string }) {
+/** Big floating "Snap" button. Pass classId to file the photo into that class. */
+export default function SnapButton({ classId, label = "Snap the board" }: { classId?: string; label?: string }) {
   const href = classId ? `/snap?classId=${classId}` : "/snap";
   return (
-    <Link
-      href={href}
-      aria-label="Snap the board"
-      className="fixed right-5 bottom-6 z-10 flex h-16 w-16 items-center justify-center rounded-full bg-indigo-600 text-3xl text-white shadow-lg active:scale-95"
-      style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+    <div
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-4 pb-5"
+      style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
     >
-      📸
-    </Link>
+      <Link
+        href={href}
+        aria-label={label}
+        className="pointer-events-auto inline-flex h-14 items-center gap-2.5 rounded-full bg-brand-600 pr-6 pl-5 text-base font-semibold text-white shadow-float transition active:scale-95"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <path
+            d="M4 8.5A2.5 2.5 0 016.5 6h1.2l1.1-1.6A1 1 0 019.6 4h4.8a1 1 0 01.8.4L16.3 6h1.2A2.5 2.5 0 0120 8.5v8a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 16.5v-8z"
+            stroke="currentColor"
+            strokeWidth="1.8"
+          />
+          <circle cx="12" cy="12.5" r="3.3" stroke="currentColor" strokeWidth="1.8" />
+        </svg>
+        {label}
+      </Link>
+    </div>
   );
 }

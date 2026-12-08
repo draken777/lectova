@@ -2,7 +2,7 @@
 
 import { MAX_WEEK } from "@/lib/autosort";
 import type { ClassRow } from "@/lib/types";
-import { inputClass } from "@/components/ui";
+import { card, inputClass } from "@/components/ui";
 
 type Props = {
   classes: ClassRow[];
@@ -18,15 +18,22 @@ type Props = {
 export default function ClassWeekPicker({ classes, classId, weekNumber, topic, hint, onChange }: Props) {
   const selected = classes.find((c) => c.id === classId);
   return (
-    <div className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm">
-      {selected ? (
-        <p className="text-lg font-bold">
-          {selected.emoji} {selected.name} · Week {weekNumber}
-        </p>
-      ) : (
-        <p className="font-semibold text-gray-700">Which class is this?</p>
-      )}
-      {hint && <p className="-mt-2 text-xs text-gray-500">{hint}</p>}
+    <div className={`${card} flex flex-col gap-3 p-4`}>
+      <div className="flex items-center gap-3">
+        <span
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl"
+          style={{ backgroundColor: selected ? selected.color : "rgb(0 0 0 / 0.06)" }}
+          aria-hidden
+        >
+          {selected ? selected.emoji : "?"}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate font-bold text-ink">
+            {selected ? `${selected.name} · Week ${weekNumber}` : "Which class is this?"}
+          </p>
+          {hint && <p className="text-xs text-muted">{hint}</p>}
+        </div>
+      </div>
       <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-2">
         <select
           aria-label="Class"

@@ -12,7 +12,7 @@ import { tidyMath } from "@/lib/tidyMath";
 /** Renders AI notes: headings, lists, tables, LaTeX formulas and highlighted code. */
 export default function NoteView({ markdown }: { markdown: string }) {
   return (
-    <article className="note-md rounded-2xl bg-white p-4 shadow-sm">
+    <article className="note-md rounded-2xl border border-black/5 bg-white px-5 py-6 shadow-card">
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex, rehypeHighlight]}>
         {tidyMath(markdown)}
       </ReactMarkdown>

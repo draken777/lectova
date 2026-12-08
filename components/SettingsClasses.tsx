@@ -10,11 +10,11 @@ export default function SettingsClasses() {
   return (
     <>
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">Classes</h2>
+        <h2 className="mt-2 px-1 text-xs font-semibold tracking-wider text-muted uppercase">Classes</h2>
         <ClassesEditor onChange={() => setVersion((v) => v + 1)} />
       </section>
       <section className="flex flex-col gap-2">
-        <h2 className="text-lg font-semibold">Weekly schedule</h2>
+        <h2 className="mt-2 px-1 text-xs font-semibold tracking-wider text-muted uppercase">Weekly schedule</h2>
         <ScheduleGrid key={version} />
       </section>
     </>

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { MAX_WEEK } from "@/lib/autosort";
 import type { ClassRow } from "@/lib/types";
-import { errorText, inputClass, primaryButton, secondaryButton } from "@/components/ui";
+import { card, errorText, inputClass, primaryButton, secondaryButton } from "@/components/ui";
 
 export type NoteMeta = {
   id: string;
@@ -64,12 +64,12 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
   }
 
   const chip =
-    "rounded-full border border-gray-300 bg-white px-3 py-2 text-sm font-semibold disabled:opacity-60";
+    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-3.5 text-sm font-semibold text-ink shadow-sm transition active:scale-95 disabled:opacity-60";
 
   return (
     <div className="flex flex-col gap-3">
       {mode === "menu" && (
-        <div className="flex flex-wrap gap-2">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
           <button type="button" className={chip} onClick={onEdit} disabled={busy}>
             ✏️ Edit text
           </button>
@@ -84,7 +84,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
           </button>
           <button
             type="button"
-            className={`${chip} border-red-200 text-red-600`}
+            className={`${chip} border-red-100 text-red-600`}
             onClick={() => setMode("delete")}
             disabled={busy}
           >
@@ -94,7 +94,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
       )}
 
       {mode === "rename" && (
-        <div className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
+        <div className={`${card} flex flex-col gap-3 p-4`}>
           <label className="text-sm font-medium" htmlFor="topic">
             Topic
           </label>
@@ -123,7 +123,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
       )}
 
       {mode === "move" && (
-        <div className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm">
+        <div className={`${card} flex flex-col gap-3 p-4`}>
           <p className="text-sm font-medium">Move to</p>
           <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-2">
             <select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} className={inputClass}>
@@ -158,7 +158,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
       )}
 
       {mode === "delete" && (
-        <div className="flex flex-col gap-2 rounded-2xl bg-red-50 p-4">
+        <div className="flex flex-col gap-2 rounded-2xl border border-red-100 bg-red-50 p-4">
           <p className="font-semibold text-red-800">Delete this note and its photos?</p>
           <p className="text-sm text-red-700">This can&apos;t be undone.</p>
           <div className="flex gap-2">
@@ -167,7 +167,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
             </button>
             <button
               type="button"
-              className="flex-1 rounded-xl bg-red-600 px-4 py-3 font-semibold text-white disabled:opacity-60"
+              className="inline-flex h-12 flex-1 items-center justify-center rounded-xl bg-red-600 px-4 font-semibold text-white transition active:scale-[0.98] disabled:opacity-60"
               disabled={saving}
               onClick={remove}
             >

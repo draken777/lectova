@@ -5,7 +5,7 @@ import { useState } from "react";
 import SemesterForm from "@/components/SemesterForm";
 import ClassesEditor from "@/components/ClassesEditor";
 import ScheduleGrid from "@/components/ScheduleGrid";
-import { primaryButton, secondaryButton } from "@/components/ui";
+import { card, primaryButton, secondaryButton } from "@/components/ui";
 
 const STEPS = [
   { title: "When did your semester start?", hint: "Step 1 of 3" },
@@ -28,15 +28,19 @@ export default function OnboardingWizard() {
     <div className="flex flex-col gap-5">
       <div className="flex gap-1.5">
         {STEPS.map((_, i) => (
-          <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-indigo-600" : "bg-gray-200"}`} />
+          <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? "bg-brand-600" : "bg-black/[0.07]"}`} />
         ))}
       </div>
       <div>
-        <p className="text-xs font-medium text-gray-500">{STEPS[step].hint}</p>
-        <h2 className="text-xl font-bold">{STEPS[step].title}</h2>
+        <p className="text-xs font-semibold tracking-wide text-brand-600 uppercase">{STEPS[step].hint}</p>
+        <h2 className="mt-1 text-xl font-bold text-ink">{STEPS[step].title}</h2>
       </div>
 
-      {step === 0 && <SemesterForm saveLabel="Next" onSaved={() => setStep(1)} />}
+      {step === 0 && (
+        <div className={`${card} p-4`}>
+          <SemesterForm saveLabel="Next" onSaved={() => setStep(1)} />
+        </div>
+      )}
 
       {step === 1 && (
         <>
@@ -60,7 +64,7 @@ export default function OnboardingWizard() {
       {step === 2 && (
         <>
           <ScheduleGrid />
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-muted">
             No time to add your schedule? Skip it. You can still snap from inside a class, or add
             times later in Settings.
           </p>

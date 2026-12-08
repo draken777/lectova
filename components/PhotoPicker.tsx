@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { MAX_INPUT_BYTES, MAX_PHOTOS, compressImage } from "@/lib/image";
+import { errorText } from "@/components/ui";
 
 export type PickedPhoto = {
   id: string;
@@ -93,14 +94,14 @@ export default function PhotoPicker({ photos, onChange }: Props) {
       {photos.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {photos.map((p, i) => (
-            <div key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-gray-200">
+            <div key={p.id} className="relative aspect-square overflow-hidden rounded-2xl bg-black/[0.07] shadow-card ring-1 ring-black/5">
               {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
               <img src={p.url} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
               <button
                 type="button"
                 onClick={() => remove(p.id)}
                 aria-label={`Remove photo ${i + 1}`}
-                className="absolute top-1 right-1 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white"
+                className="absolute top-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur"
               >
                 ×
               </button>
@@ -113,23 +114,50 @@ export default function PhotoPicker({ photos, onChange }: Props) {
         type="button"
         onClick={() => cameraRef.current?.click()}
         disabled={busy || full}
-        className={`flex flex-col items-center justify-center gap-1 rounded-2xl bg-indigo-600 font-semibold text-white disabled:opacity-60 ${photos.length === 0 ? "py-10 text-lg" : "py-4"}`}
+        className={`relative flex flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl bg-board font-semibold text-white shadow-card ring-4 ring-[#c9a46a]/80 transition active:scale-[0.98] disabled:opacity-60 ${photos.length === 0 ? "py-12 text-lg" : "flex-row py-4"}`}
       >
-        <span className={photos.length === 0 ? "text-5xl" : "text-2xl"}>📸</span>
+        <span
+          className={`flex items-center justify-center rounded-full bg-white/15 ${photos.length === 0 ? "h-16 w-16" : "h-9 w-9"}`}
+        >
+          <svg
+            width={photos.length === 0 ? 30 : 18}
+            height={photos.length === 0 ? 30 : 18}
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden
+          >
+            <path
+              d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.6A1.5 1.5 0 0 1 10 3.8h4a1.5 1.5 0 0 1 1.2.6L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-8Z"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            />
+            <circle cx="12" cy="12.5" r="3.4" stroke="currentColor" strokeWidth="1.8" />
+          </svg>
+        </span>
         {busy ? "Preparing photo…" : photos.length === 0 ? "Take a photo of the board" : "Take another photo"}
+        {photos.length === 0 && !busy && (
+          <span className="text-sm font-normal text-white/70">Up to {MAX_PHOTOS} photos per note</span>
+        )}
       </button>
       <button
         type="button"
         onClick={() => galleryRef.current?.click()}
         disabled={busy || full}
-        className="rounded-xl border border-gray-300 bg-white py-3 font-semibold disabled:opacity-60"
+        className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-black/10 bg-white font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
       >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+          <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
+          <circle cx="9" cy="10" r="1.6" fill="currentColor" />
+          <path d="m4 17 5-4.5 4 3.5 2.5-2 4.5 3.5" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+        </svg>
         Choose from gallery
       </button>
-      <p className="text-center text-xs text-gray-500">
-        {photos.length}/{MAX_PHOTOS} photos
-      </p>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {photos.length > 0 && (
+        <p className="text-center text-xs text-muted">
+          {photos.length}/{MAX_PHOTOS} photos
+        </p>
+      )}
+      {error && <p className={errorText}>{error}</p>}
     </div>
   );
 }

@@ -80,8 +80,8 @@ export default function ScheduleGrid() {
     setSlots((prev) => prev.filter((s) => s.id !== id));
   }
 
-  if (loading) return <p className="text-gray-400">Loading…</p>;
-  if (classes.length === 0) return <p className="text-gray-500">Add a class first.</p>;
+  if (loading) return <p className="text-muted/70">Loading…</p>;
+  if (classes.length === 0) return <p className="text-muted">Add a class first.</p>;
 
   return (
     <div className="flex flex-col gap-4">
@@ -89,7 +89,7 @@ export default function ScheduleGrid() {
       {classes.map((c) => (
         <section
           key={c.id}
-          className="flex flex-col gap-2 rounded-xl bg-white p-4 shadow-sm"
+          className="flex flex-col gap-2 rounded-2xl border border-black/5 bg-white p-4 shadow-card"
           style={{ borderLeft: `6px solid ${c.color}` }}
         >
           <h3 className="font-semibold">
@@ -98,7 +98,7 @@ export default function ScheduleGrid() {
           {slots
             .filter((s) => s.class_id === c.id)
             .map((s) => (
-              <div key={s.id} className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2 text-sm">
+              <div key={s.id} className="flex items-center justify-between rounded-lg bg-paper px-3 py-2 text-sm">
                 <span>
                   {WEEKDAYS[s.weekday - 1]} · {hhmm(s.start_time)}–{hhmm(s.end_time)}
                 </span>
@@ -157,7 +157,7 @@ function AddSlotRow({
         type="button"
         onClick={submit}
         disabled={busy}
-        className="col-span-2 rounded-xl bg-indigo-50 py-2.5 font-semibold text-indigo-700 disabled:opacity-60"
+        className="col-span-2 h-11 rounded-xl bg-brand-50 font-semibold text-brand-700 transition active:scale-[0.98] disabled:opacity-60"
       >
         {busy ? "Adding…" : "+ Add time"}
       </button>

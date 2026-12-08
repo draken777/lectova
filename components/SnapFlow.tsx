@@ -7,7 +7,7 @@ import { autosort, type AutosortSlot } from "@/lib/autosort";
 import type { ClassRow } from "@/lib/types";
 import PhotoPicker, { type PickedPhoto } from "@/components/PhotoPicker";
 import ClassWeekPicker from "@/components/ClassWeekPicker";
-import { primaryButton } from "@/components/ui";
+import { errorText, primaryButton } from "@/components/ui";
 
 type Props = {
   classes: ClassRow[];
@@ -125,13 +125,13 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
               setTopic(v.topic);
             }}
           />
-          {error && <p className="text-sm text-red-600">{error}</p>}
-          <button type="button" onClick={makeNotes} disabled={busy} className={`${primaryButton} py-4 text-lg`}>
+          {error && <p className={errorText}>{error}</p>}
+          <button type="button" onClick={makeNotes} disabled={busy} className={`${primaryButton} h-14 text-lg shadow-float`}>
             {status ?? "✨ Make notes"}
           </button>
         </>
       )}
-      {photos.length === 0 && error && <p className="text-sm text-red-600">{error}</p>}
+      {photos.length === 0 && error && <p className={errorText}>{error}</p>}
     </div>
   );
 }

@@ -51,7 +51,7 @@ export default function SemesterForm({ onSaved, saveLabel = "Save" }: Props) {
     onSaved?.();
   }
 
-  if (loading) return <p className="text-gray-400">Loading…</p>;
+  if (loading) return <p className="text-muted/70">Loading…</p>;
 
   return (
     <form onSubmit={save} className="flex flex-col gap-3">
@@ -65,7 +65,7 @@ export default function SemesterForm({ onSaved, saveLabel = "Save" }: Props) {
           required
         />
       </label>
-      <p className="text-xs text-gray-500">We use this to file each note under the right week.</p>
+      <p className="text-xs text-muted">We use this to file each note under the right week.</p>
       {error && <p className={errorText}>{error}</p>}
       {saved && !onSaved && <p className="text-sm text-green-700">Saved ✓</p>}
       <button type="submit" disabled={saving} className={primaryButton}>

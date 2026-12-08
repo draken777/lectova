@@ -1,14 +1,17 @@
 /** Shown while the AI reads the board photos. */
 export default function LoadingBoard() {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-2xl bg-white p-8 text-center shadow-sm">
-      <div className="relative h-16 w-24 rounded-lg border-4 border-gray-700 bg-emerald-800">
-        <div className="absolute inset-x-3 top-3 h-1 animate-pulse rounded bg-white/80" />
-        <div className="absolute inset-x-3 top-6 h-1 w-2/3 animate-pulse rounded bg-white/60 [animation-delay:150ms]" />
-        <div className="absolute inset-x-3 top-9 h-1 w-1/2 animate-pulse rounded bg-white/40 [animation-delay:300ms]" />
+    <div className="flex flex-col items-center gap-4 rounded-2xl border border-black/5 bg-white px-6 py-10 text-center shadow-card">
+      <div className="relative h-20 w-32 rounded-xl bg-board shadow-inner ring-4 ring-[#c9a46a]">
+        <div className="absolute top-4 left-4 h-1.5 w-20 animate-pulse rounded-full bg-white/85" />
+        <div className="absolute top-8 left-4 h-1.5 w-14 animate-pulse rounded-full bg-white/60 [animation-delay:200ms]" />
+        <div className="absolute top-12 left-4 h-1.5 w-16 animate-pulse rounded-full bg-white/40 [animation-delay:400ms]" />
+        <div className="absolute -bottom-2 right-4 h-1.5 w-6 rounded-full bg-white shadow" />
       </div>
-      <p className="text-lg font-semibold">Reading the board…</p>
-      <p className="text-sm text-gray-500">This usually takes 10–30 seconds. You can leave this page.</p>
+      <div className="flex flex-col gap-1">
+        <p className="text-lg font-semibold text-ink">Reading the board…</p>
+        <p className="text-sm text-muted">This usually takes 10–30 seconds. You can leave this page.</p>
+      </div>
     </div>
   );
 }

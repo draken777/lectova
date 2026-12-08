@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Skeleton from "@/components/Skeleton";
 import SnapButton from "@/components/SnapButton";
+import { TopBar } from "@/components/PageShell";
 import { createClient } from "@/lib/supabase/server";
 import type { ClassRow } from "@/lib/types";
 
@@ -17,14 +18,14 @@ type NoteListItem = {
 // Class page: notes grouped by week, newest week first.
 export default function ClassPage({ params }: PageProps<"/class/[classId]">) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 py-6 pb-28">
-      <Link href="/library" className="text-sm text-indigo-600">
-        ← Back
-      </Link>
-      <Suspense fallback={<Skeleton rows={3} />}>
-        <ClassContent params={params} />
-      </Suspense>
-    </main>
+    <>
+      <TopBar backHref="/library" backLabel="Classes" />
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-2 pb-32">
+        <Suspense fallback={<Skeleton rows={4} />}>
+          <ClassContent params={params} />
+        </Suspense>
+      </main>
+    </>
   );
 }
 
@@ -49,44 +50,53 @@ async function ClassContent({ params }: { params: PageProps<"/class/[classId]">[
 
   return (
     <>
-      <h1 className="text-2xl font-bold">
-        {c.emoji} {c.name}
-      </h1>
+      <div className="flex items-center gap-3">
+        <span
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-3xl shadow-card"
+          style={{ background: `linear-gradient(145deg, ${c.color}, color-mix(in oklab, ${c.color} 70%, black))` }}
+        >
+          {c.emoji}
+        </span>
+        <div className="min-w-0">
+          <h1 className="truncate text-[1.75rem] leading-tight font-bold tracking-tight">{c.name}</h1>
+          <p className="text-sm text-muted">
+            {notes.length} {notes.length === 1 ? "note" : "notes"}
+            {weeks.size > 0 && ` · ${weeks.size} ${weeks.size === 1 ? "week" : "weeks"}`}
+          </p>
+        </div>
+      </div>
+
       {notesRes.error && (
-        <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+        <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
           Couldn&apos;t load notes. Check your internet and refresh.
         </p>
       )}
+
       {notes.length === 0 && !notesRes.error && (
-        <div className="flex flex-col items-center gap-3 rounded-2xl bg-white p-6 text-center shadow-sm">
-          <span className="text-4xl">📸</span>
-          <p className="font-semibold">No notes yet</p>
-          <p className="text-sm text-gray-500">Snap the board in your next {c.name} lecture.</p>
-          <Link
-            href={`/snap?classId=${c.id}`}
-            className="rounded-xl px-4 py-3 font-semibold text-white"
-            style={{ backgroundColor: c.color }}
-          >
-            Snap a board for {c.name}
-          </Link>
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-black/15 bg-white/60 px-6 py-10 text-center">
+          <span className="text-5xl">📸</span>
+          <p className="text-lg font-semibold">No notes yet</p>
+          <p className="max-w-[16rem] text-sm text-muted">
+            Snap the board in your next {c.name} lecture and your notes will appear here, sorted by week.
+          </p>
         </div>
       )}
+
       {[...weeks.entries()].map(([week, items]) => (
         <section key={week} className="flex flex-col gap-2">
-          <h2 className="text-sm font-semibold tracking-wide text-gray-500 uppercase">Week {week}</h2>
-          <ul className="flex flex-col gap-2">
-            {items.map((n) => (
-              <li key={n.id}>
-                <Link
-                  href={`/note/${n.id}`}
-                  className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm"
-                  style={{ borderLeft: `5px solid ${c.color}` }}
-                >
+          <h2 className="flex items-center gap-2 text-xs font-bold tracking-[0.08em] text-muted uppercase">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />
+            Week {week}
+          </h2>
+          <ul className="flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-card">
+            {items.map((n, i) => (
+              <li key={n.id} className={i > 0 ? "border-t border-black/5" : ""}>
+                <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-black/[0.03]">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">
                       {n.topic || (n.status === "processing" ? "Reading the board…" : "Untitled note")}
                     </span>
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-muted">
                       {new Date(n.taken_at).toLocaleDateString(undefined, {
                         weekday: "short",
                         day: "numeric",
@@ -95,19 +105,23 @@ async function ClassContent({ params }: { params: PageProps<"/class/[classId]">[
                     </span>
                   </span>
                   {n.status === "processing" && (
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800">Working…</span>
+                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800">
+                      Working…
+                    </span>
                   )}
                   {n.status === "failed" && (
-                    <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">Failed</span>
+                    <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-700">Failed</span>
                   )}
-                  <span className="text-gray-300">›</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden className="text-black/25">
+                    <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </Link>
               </li>
             ))}
           </ul>
         </section>
       ))}
-      <SnapButton classId={c.id} />
+      <SnapButton classId={c.id} label={`Snap for ${c.name.length > 14 ? "this class" : c.name}`} />
     </>
   );
 }

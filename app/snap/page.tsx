@@ -15,7 +15,7 @@ export default function SnapPage({ searchParams }: PageProps<"/snap">) {
       <Suspense fallback={<Skeleton rows={2} tall />}>
         <SnapLoader searchParams={searchParams} />
       </Suspense>
-      <Link href="/settings" className="text-center text-xs text-gray-400">
+      <Link href="/settings" className="text-center text-xs text-muted/70">
         Wrong class or week? Check your schedule in Settings
       </Link>
     </PageShell>
@@ -33,7 +33,7 @@ async function SnapLoader({ searchParams }: { searchParams: PageProps<"/snap">["
 
   if (classesRes.error || slotsRes.error) {
     return (
-      <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+      <p className="rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700">
         Couldn&apos;t load your classes. Check your internet and refresh.
       </p>
     );
