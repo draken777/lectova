@@ -6,8 +6,7 @@ import { getDict } from "@/lib/i18n";
 import { LEGAL_DATE, type LegalDoc } from "@/lib/i18n/legal";
 import type { Locale } from "@/lib/i18n";
 
-// TODO(Kamran): put your real contact email here.
-export const CONTACT_EMAIL = "your-email@example.com";
+export const CONTACT_EMAIL = "lectovapp@gmail.com";
 
 /** Turns "{email}" in the text into a mailto link. */
 function withEmail(text: string) {
