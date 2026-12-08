@@ -3,11 +3,13 @@ import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { createClient as createAdminClientRaw } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
+import { io } from "next/cache";
 import { getSupabaseEnv } from "@/lib/env";
 
 /** Acts as the logged-in user (row-level security applies). Use this by default. */
 export async function createClient() {
   const cookieStore = await cookies(); // first, so Next.js knows this page is per-user
+  await io(); // Supabase reads the clock (Date.now) when loading the session
   const { url, anonKey } = getSupabaseEnv();
 
   return createServerClient(url, anonKey, {

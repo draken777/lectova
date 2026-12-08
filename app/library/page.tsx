@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { ClassRow } from "@/lib/types";
+import SnapButton from "@/components/SnapButton";
 
 // Home. Day 1: shows your classes. Day 3 adds note counts and class pages.
 export default async function LibraryPage() {
@@ -41,6 +42,7 @@ export default async function LibraryPage() {
           </li>
         ))}
       </ul>
+      <SnapButton />
     </main>
   );
 }

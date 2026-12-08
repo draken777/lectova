@@ -17,6 +17,18 @@ Specs: `mds/PRODUCT_SPEC.md`, `mds/TECH_SPEC.md`, `mds/BUILD_PLAN.md`, `CLAUDE.m
 | 8 | Onboarding (max 3 screens): semester start → classes (name, emoji, color) → weekly slots; reuse on Settings | ✅ done |
 | 9 | Add your real 4 classes on your phone | you |
 
+## Day 2 milestone: "photo → notes works"
+
+| # | Task | Status |
+|---|------|--------|
+| 1 | Snap flow: camera or gallery, 1–5 photos, compress to 1600px JPEG, preview | ✅ done |
+| 2 | `lib/autosort.ts` + unit tests (`npm test`); editable class + week dropdowns | ✅ done |
+| 3 | Snap from inside a class page (`/snap?classId=…`) files into that class | ✅ done |
+| 4 | Upload photos to `board-photos`, create `notes` + `note_photos` rows | ✅ done |
+| 5 | `/api/notes/generate` (Claude vision) + note page with formulas and code | next |
+| 6 | Test with real boards from all 4 classes | you |
+
+
 ## Run locally
 
 Needs Node.js 20.9 or newer.
@@ -27,6 +39,8 @@ cp .env.example .env.local      # Windows PowerShell: copy .env.example .env.loc
 # fill in the Supabase values (Supabase → Project Settings → API)
 npm run dev
 ```
+
+Run the unit tests with `npm test`.
 
 Open http://localhost:3000. To test on your phone on the same Wi-Fi:
 `npm run dev -- -H 0.0.0.0`, then open `http://<your-PC-IP>:3000` on the phone.
