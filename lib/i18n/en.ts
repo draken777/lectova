@@ -78,7 +78,6 @@ const en = {
     loadError: "Couldn't load your classes. Check your internet and refresh.",
     noClasses: "No classes yet",
     noClassesText: "Just tap “Snap the board” in your next lecture. Notes go into “General” until you add your classes.",
-    addClasses: "Add your classes →",
     tip: "In your next lecture, tap “Snap the board”. Lectova files the notes under the right class and week for you.",
     snap: "Snap the board",
   },
@@ -188,8 +187,8 @@ const en = {
     title: "Settings",
     back: "Classes",
     semester: "Semester",
-    classes: "Classes",
     schedule: "Weekly schedule",
+    scheduleHint: "Add or edit classes from the home screen.",
   },
   semester: {
     label: "First day of the semester (week 1)",
@@ -208,6 +207,20 @@ const en = {
     emoji: "Emoji",
     color: "Color",
     add: "+ Add class",
+    addShort: "Add class",
+    name: "Class name",
+    newClass: "New class",
+    editClass: "Edit class",
+    options: "Class options",
+    edit: "Edit name, icon and color",
+    deleteClass: "Delete class",
+    deleteTitle: (name: string) => `Delete ${name}?`,
+    deleteText: (n: number) =>
+      n === 0
+        ? "This class has no notes. This can't be undone."
+        : `Its ${n === 1 ? "1 note" : `${n} notes`} and photos will be deleted too. This can't be undone.`,
+    deleting: "Deleting…",
+    updateError: "Couldn't save the class. Try again.",
   },
   schedule: {
     loadError: "Couldn't load your schedule. Refresh the page.",

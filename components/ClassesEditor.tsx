@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { CLASS_COLORS, CLASS_EMOJIS, type ClassRow } from "@/lib/types";
-import { errorText, inputClass, secondaryButton } from "@/components/ui";
+import { errorText, secondaryButton } from "@/components/ui";
+import ClassFields from "@/components/ClassFields";
 import { useT } from "@/components/I18nProvider";
 
 type Props = {
@@ -11,7 +12,7 @@ type Props = {
   onChange?: (classes: ClassRow[]) => void;
 };
 
-/** Add and remove classes: name, emoji, color. */
+/** Add and remove classes: name, emoji, color. Used in onboarding. */
 export default function ClassesEditor({ onChange }: Props) {
   const t = useT();
   const [classes, setClasses] = useState<ClassRow[]>([]);
@@ -111,39 +112,7 @@ export default function ClassesEditor({ onChange }: Props) {
       )}
 
       <form onSubmit={addClass} className="flex flex-col gap-3 rounded-2xl border border-dashed border-black/15 bg-white/60 p-4">
-        <input
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          placeholder={t.classes.placeholder}
-          maxLength={40}
-          className={inputClass}
-        />
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t.classes.emoji}>
-          {CLASS_EMOJIS.map((em) => (
-            <button
-              key={em}
-              type="button"
-              onClick={() => setEmoji(em)}
-              aria-pressed={emoji === em}
-              className={`h-10 w-10 rounded-lg text-xl ${emoji === em ? "bg-brand-100 ring-2 ring-brand-500" : "bg-paper"}`}
-            >
-              {em}
-            </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t.classes.color}>
-          {CLASS_COLORS.map((col) => (
-            <button
-              key={col}
-              type="button"
-              onClick={() => setColor(col)}
-              aria-label={`${t.classes.color} ${col}`}
-              aria-pressed={color === col}
-              className={`h-8 w-8 rounded-full ${color === col ? "ring-2 ring-ink ring-offset-2" : ""}`}
-              style={{ backgroundColor: col }}
-            />
-          ))}
-        </div>
+        <ClassFields value={{ name, emoji, color }} onChange={(d) => { setName(d.name); setEmoji(d.emoji); setColor(d.color); }} />
         <button type="submit" disabled={busy} className={secondaryButton}>
           {busy ? t.common.adding : t.classes.add}
         </button>

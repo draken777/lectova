@@ -87,7 +87,6 @@ const az: Dict = {
     loadError: "Fənləri yükləmək alınmadı. İnterneti yoxlayıb səhifəni yeniləyin.",
     noClasses: "Hələ fənn yoxdur",
     noClassesText: "Növbəti mühazirədə sadəcə “Lövhənin şəklini çək” düyməsinə toxunun. Fənlərinizi əlavə edənə qədər qeydlər “Ümumi” bölməsinə düşür.",
-    addClasses: "Fənlərinizi əlavə edin →",
     tip: "Növbəti mühazirədə “Lövhənin şəklini çək” düyməsinə toxunun. Lectova qeydləri düzgün fənn və həftəyə özü yerləşdirəcək.",
     snap: "Lövhənin şəklini çək",
   },
@@ -197,8 +196,8 @@ const az: Dict = {
     title: "Ayarlar",
     back: "Fənlər",
     semester: "Semestr",
-    classes: "Fənlər",
     schedule: "Həftəlik cədvəl",
+    scheduleHint: "Fənləri ana ekrandan əlavə edin və ya dəyişin.",
   },
   semester: {
     label: "Semestrin ilk günü (1-ci həftə)",
@@ -217,6 +216,20 @@ const az: Dict = {
     emoji: "Emoji",
     color: "Rəng",
     add: "+ Fənn əlavə et",
+    addShort: "Fənn əlavə et",
+    name: "Fənnin adı",
+    newClass: "Yeni fənn",
+    editClass: "Fənni redaktə et",
+    options: "Fənn seçimləri",
+    edit: "Adı, ikonu və rəngi dəyiş",
+    deleteClass: "Fənni sil",
+    deleteTitle: (name: string) => `${name} silinsin?`,
+    deleteText: (n: number) =>
+      n === 0
+        ? "Bu fənndə qeyd yoxdur. Bunu geri qaytarmaq olmaz."
+        : `Onun ${n} qeydi və şəkilləri də silinəcək. Bunu geri qaytarmaq olmaz.`,
+    deleting: "Silinir…",
+    updateError: "Fənni yadda saxlamaq alınmadı. Yenidən cəhd edin.",
   },
   schedule: {
     loadError: "Cədvəli yükləmək alınmadı. Səhifəni yeniləyin.",

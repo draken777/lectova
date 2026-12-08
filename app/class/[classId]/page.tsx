@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Skeleton from "@/components/Skeleton";
 import SnapButton from "@/components/SnapButton";
+import ClassMenu from "@/components/ClassMenu";
 import { TopBar } from "@/components/PageShell";
 import { createClient } from "@/lib/supabase/server";
 import type { ClassRow } from "@/lib/types";
@@ -62,13 +63,14 @@ async function ClassContent({ params }: { params: PageProps<"/class/[classId]">[
         >
           {c.emoji}
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h1 className="truncate text-[1.75rem] leading-tight font-bold tracking-tight">{c.name}</h1>
           <p className="text-sm text-muted">
             {t.common.notesCount(notes.length)}
             {weeks.size > 0 && ` · ${t.common.weeksCount(weeks.size)}`}
           </p>
         </div>
+        <ClassMenu cls={c} noteCount={notes.length} />
       </div>
 
       {notesRes.error && (

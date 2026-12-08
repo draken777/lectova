@@ -7,6 +7,7 @@ import Skeleton from "@/components/Skeleton";
 import Logo from "@/components/Logo";
 import { TopBar } from "@/components/PageShell";
 import { getT } from "@/lib/i18n/server";
+import AddClassCard from "@/components/AddClassCard";
 
 // Home. The header and camera button show instantly; your classes stream in.
 export default async function LibraryPage() {
@@ -68,9 +69,9 @@ async function ClassGrid() {
         <span className="text-4xl">📚</span>
         <p className="text-lg font-semibold text-ink">{t.home.noClasses}</p>
         <p className="text-sm text-muted">{t.home.noClassesText}</p>
-        <Link href="/settings" className="mt-1 text-sm font-semibold text-brand-600">
-          {t.home.addClasses}
-        </Link>
+        <div className="mt-2 w-full">
+          <AddClassCard classCount={0} wide />
+        </div>
       </div>
     );
   }
@@ -104,6 +105,9 @@ async function ClassGrid() {
             </li>
           );
         })}
+        <li>
+          <AddClassCard classCount={classes.length} />
+        </li>
       </ul>
       {total === 0 && (
         <div className="flex items-start gap-3 rounded-2xl border border-dashed border-brand-200 bg-brand-50/60 p-4">

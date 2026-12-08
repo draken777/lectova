@@ -1,6 +1,6 @@
 import PageShell from "@/components/PageShell";
 import SemesterForm from "@/components/SemesterForm";
-import SettingsClasses from "@/components/SettingsClasses";
+import ScheduleGrid from "@/components/ScheduleGrid";
 import LogoutButton from "@/components/LogoutButton";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
 import { card } from "@/components/ui";
@@ -23,7 +23,11 @@ export default async function SettingsPage() {
           <SemesterForm />
         </div>
       </section>
-      <SettingsClasses />
+      <section className="flex flex-col gap-2">
+        <h2 className={sectionTitle}>{t.settings.schedule}</h2>
+        <ScheduleGrid />
+        <p className="px-1 text-xs text-muted">{t.settings.scheduleHint}</p>
+      </section>
       <div className="flex justify-center pt-4">
         <LogoutButton />
       </div>
