@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { ClassRow } from "@/lib/types";
 import SnapButton from "@/components/SnapButton";
@@ -60,7 +59,21 @@ async function ClassGrid() {
     );
   }
   const classes = (data ?? []) as (ClassRow & { notes: { count: number }[] })[];
-  if (classes.length === 0) redirect("/onboarding");
+  if (classes.length === 0) {
+    return (
+      <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-white/70 px-6 py-10 text-center">
+        <span className="text-4xl">📚</span>
+        <p className="text-lg font-semibold text-ink">No classes yet</p>
+        <p className="text-sm text-muted">
+          Just tap <b>Snap the board</b> in your next lecture. Notes go into &quot;General&quot; until you add your
+          classes.
+        </p>
+        <Link href="/settings" className="mt-1 text-sm font-semibold text-brand-600">
+          Add your classes →
+        </Link>
+      </div>
+    );
+  }
   const total = classes.reduce((sum, c) => sum + (c.notes?.[0]?.count ?? 0), 0);
 
   return (

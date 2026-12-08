@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { autosort, type AutosortSlot } from "@/lib/autosort";
-import type { ClassRow } from "@/lib/types";
+import { GENERAL_CLASS, type ClassRow } from "@/lib/types";
 import PhotoPicker, { type PickedPhoto } from "@/components/PhotoPicker";
 import ClassWeekPicker from "@/components/ClassWeekPicker";
 import { errorText, label, primaryButton } from "@/components/ui";
@@ -38,10 +38,14 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
     return autosort({ takenAt, slots, semesterStart, timezone });
   }, [photos, slots, semesterStart, timezone]);
 
-  const classId = manual?.classId ?? presetClassId ?? detected.classId ?? "";
+  const generalId = classes.find((c) => c.name === GENERAL_CLASS.name)?.id;
+  const classId = manual?.classId ?? presetClassId ?? detected.classId ?? generalId ?? "";
   const weekNumber = manual?.weekNumber ?? detected.weekNumber;
 
-  let hint = "Pick the class. Add your schedule in Settings to make this automatic.";
+  let hint =
+    classes.length === 0
+      ? "Saved under General. Add your classes in Settings any time."
+      : "Pick the class, or leave it in General.";
   if (manual) hint = "";
   else if (presetClassId) hint = "Week detected from the date. You can change it.";
   else if (detected.classId && detected.confidence === "high") hint = "Detected from your schedule. Tap to change.";
@@ -52,19 +56,33 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
 
   async function makeNotes() {
     if (photos.length === 0) return setError("Add at least one photo.");
-    if (!classId) return setError("Pick a class first.");
     setError(null);
     const supabase = createClient();
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) return setError("You're logged out. Please log in again.");
     const uid = auth.user.id;
 
+    // No class picked: file it under "General" (create that class the first time).
+    let targetClassId = classId;
+    if (!targetClassId) {
+      targetClassId = classes.find((c) => c.name === GENERAL_CLASS.name)?.id ?? "";
+      if (!targetClassId) {
+        const { data: general, error: classError } = await supabase
+          .from("classes")
+          .insert({ user_id: uid, ...GENERAL_CLASS })
+          .select("id")
+          .single();
+        if (classError || !general) return setError("Couldn't create the note. Check your internet and try again.");
+        targetClassId = general.id;
+      }
+    }
+
     setStatus("Creating note…");
     const { data: note, error: noteError } = await supabase
       .from("notes")
       .insert({
         user_id: uid,
-        class_id: classId,
+        class_id: targetClassId,
         week_number: weekNumber,
         topic: topic.trim() || null,
         status: "processing",

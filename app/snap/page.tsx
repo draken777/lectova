@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import SnapFlow from "@/components/SnapFlow";
 import Skeleton from "@/components/Skeleton";
@@ -40,7 +39,6 @@ async function SnapLoader({ searchParams }: { searchParams: PageProps<"/snap">["
     );
   }
   const classes = (classesRes.data ?? []) as ClassRow[];
-  if (classes.length === 0) redirect("/onboarding");
 
   const preset = typeof classId === "string" && classes.some((c) => c.id === classId) ? classId : undefined;
   const today = new Date().toISOString().slice(0, 10);

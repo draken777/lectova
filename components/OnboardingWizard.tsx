@@ -8,8 +8,8 @@ import ScheduleGrid from "@/components/ScheduleGrid";
 import { card, primaryButton, secondaryButton } from "@/components/ui";
 
 const STEPS = [
-  { title: "When did your semester start?", hint: "Step 1 of 3" },
-  { title: "Add your classes", hint: "Step 2 of 3" },
+  { title: "When did your semester start?", hint: "Step 1 of 3 · optional" },
+  { title: "Add your classes", hint: "Step 2 of 3 · optional" },
   { title: "When are your classes?", hint: "Step 3 of 3 · optional, lets Lectova sort photos automatically" },
 ];
 
@@ -24,12 +24,20 @@ export default function OnboardingWizard() {
     router.refresh();
   }
 
+  const skipThis = () => (step < STEPS.length - 1 ? setStep(step + 1) : finish());
+  const skipButton = "h-11 text-sm font-semibold text-muted active:text-ink";
+
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex gap-1.5">
-        {STEPS.map((_, i) => (
-          <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? "bg-brand-600" : "bg-black/[0.07]"}`} />
-        ))}
+      <div className="flex items-center gap-3">
+        <div className="flex flex-1 gap-1.5">
+          {STEPS.map((_, i) => (
+            <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? "bg-brand-600" : "bg-black/[0.07]"}`} />
+          ))}
+        </div>
+        <button type="button" onClick={finish} className="text-sm font-semibold text-brand-600">
+          Skip all
+        </button>
       </div>
       <div>
         <p className="text-xs font-semibold tracking-wide text-brand-600 uppercase">{STEPS[step].hint}</p>
@@ -55,7 +63,7 @@ export default function OnboardingWizard() {
               disabled={classCount === 0}
               className={`${primaryButton} flex-[2]`}
             >
-              {classCount === 0 ? "Add at least 1 class" : "Next"}
+              {classCount === 0 ? "Add a class, or skip" : "Next"}
             </button>
           </div>
         </>
@@ -64,23 +72,21 @@ export default function OnboardingWizard() {
       {step === 2 && (
         <>
           <ScheduleGrid />
-          <p className="text-xs text-muted">
-            No time to add your schedule? Skip it. You can still snap from inside a class, or add
-            times later in Settings.
-          </p>
           <div className="flex gap-2">
             <button type="button" onClick={() => setStep(1)} className={`${secondaryButton} flex-1`}>
               Back
             </button>
-            <button type="button" onClick={finish} className={`${secondaryButton} flex-1`}>
-              Skip
-            </button>
-            <button type="button" onClick={finish} className={`${primaryButton} flex-[1.5]`}>
+            <button type="button" onClick={finish} className={`${primaryButton} flex-[2]`}>
               Finish
             </button>
           </div>
         </>
       )}
+
+      <button type="button" onClick={skipThis} className={skipButton}>
+        Skip this step
+      </button>
+      <p className="-mt-3 text-center text-xs text-muted">You can fill this in later in Settings.</p>
     </div>
   );
 }
