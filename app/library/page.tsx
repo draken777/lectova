@@ -6,12 +6,24 @@ import SnapButton from "@/components/SnapButton";
 import Skeleton from "@/components/Skeleton";
 import Logo from "@/components/Logo";
 import { TopBar } from "@/components/PageShell";
-import { getT } from "@/lib/i18n/server";
+import { getLocale } from "@/lib/i18n/server";
+import { getDict, intlLocale } from "@/lib/i18n";
 import AddClassCard from "@/components/AddClassCard";
+import { localParts, toMinutes, weekNumberFor, type AutosortSlot } from "@/lib/autosort";
+import { classGradient } from "@/lib/classStyle";
 
-// Home. The header and camera button show instantly; your classes stream in.
+type RecentNote = {
+  id: string;
+  topic: string | null;
+  status: "processing" | "ready" | "failed";
+  week_number: number;
+  taken_at: string;
+  classes: { name: string; color: string } | { name: string; color: string }[] | null;
+};
+
+// Home. The header and camera button show instantly; greeting, "on now", recent notes and classes stream in.
 export default async function LibraryPage() {
-  const t = await getT();
+  const t = getDict(await getLocale());
   return (
     <>
       <TopBar
@@ -34,12 +46,15 @@ export default async function LibraryPage() {
         }
       />
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-2 pb-32">
-        <div>
-          <p className="text-sm text-muted">{t.home.yourSemester}</p>
-          <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">{t.home.classes}</h1>
-        </div>
-        <Suspense fallback={<Skeleton rows={4} tall grid />}>
-          <ClassGrid />
+        <Suspense
+          fallback={
+            <>
+              <div className="h-16 w-2/3 animate-pulse rounded-2xl bg-black/[0.06]" />
+              <Skeleton rows={4} />
+            </>
+          }
+        >
+          <HomeContent />
         </Suspense>
       </main>
       <SnapButton label={t.home.snap} />
@@ -47,68 +62,168 @@ export default async function LibraryPage() {
   );
 }
 
-async function ClassGrid() {
-  const t = await getT();
+async function HomeContent() {
+  const locale = await getLocale();
+  const t = getDict(locale);
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("classes")
-    .select("id, name, color, emoji, notes(count)")
-    .order("created_at");
+  const [classesRes, slotsRes, profileRes, recentRes] = await Promise.all([
+    supabase.from("classes").select("id, name, color, emoji, notes(count)").order("created_at"),
+    supabase.from("class_slots").select("class_id, weekday, start_time, end_time"),
+    supabase.from("profiles").select("semester_start, timezone").maybeSingle(),
+    supabase
+      .from("notes")
+      .select("id, topic, status, week_number, taken_at, classes(name, color)")
+      .order("taken_at", { ascending: false })
+      .limit(3),
+  ]);
 
-  if (error) {
+  // Greeting, day and week in the student's own timezone.
+  const now = new Date();
+  const timezone = profileRes.data?.timezone ?? "Asia/Baku";
+  const local = localParts(now, timezone);
+  const hour = Math.floor(local.minutes / 60);
+  const greeting = hour < 12 ? t.home.greetingMorning : hour < 18 ? t.home.greetingAfternoon : t.home.greetingEvening;
+  let dayName = now.toLocaleDateString(intlLocale(locale), { weekday: "long", timeZone: timezone });
+  dayName = dayName.charAt(0).toUpperCase() + dayName.slice(1);
+  const semesterStart = profileRes.data?.semester_start;
+  const kicker = semesterStart ? `${dayName} · ${t.common.week(weekNumberFor(semesterStart, local.date))}` : dayName;
+
+  const header = (
+    <div className="lv-rise">
+      <p className="text-sm text-muted">{kicker}</p>
+      <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">{greeting}</h1>
+    </div>
+  );
+
+  if (classesRes.error) {
     return (
-      <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
-        {t.home.loadError}
-      </p>
+      <>
+        {header}
+        <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">{t.home.loadError}</p>
+      </>
     );
   }
-  const classes = (data ?? []) as (ClassRow & { notes: { count: number }[] })[];
+  const classes = (classesRes.data ?? []) as (ClassRow & { notes: { count: number }[] })[];
+
+  // "On now" (from 15 min before start until the end), else the next class later today.
+  const todaySlots = ((slotsRes.data ?? []) as AutosortSlot[])
+    .filter((s) => s.weekday === local.weekday && classes.some((c) => c.id === s.class_id))
+    .sort((a, b) => toMinutes(a.start_time) - toMinutes(b.start_time));
+  const current = todaySlots.find(
+    (s) => local.minutes >= toMinutes(s.start_time) - 15 && local.minutes <= toMinutes(s.end_time),
+  );
+  const next = current ? undefined : todaySlots.find((s) => toMinutes(s.start_time) > local.minutes);
+  const slot = current ?? next;
+  const slotClass = slot && classes.find((c) => c.id === slot.class_id);
+
+  const recent = (recentRes.data ?? []) as RecentNote[];
+
   if (classes.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-white/70 px-6 py-10 text-center">
-        <span className="text-4xl">📚</span>
-        <p className="text-lg font-semibold text-ink">{t.home.noClasses}</p>
-        <p className="text-sm text-muted">{t.home.noClassesText}</p>
-        <div className="mt-2 w-full">
-          <AddClassCard classCount={0} wide />
+      <>
+        {header}
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-white/70 px-6 py-10 text-center">
+          <span className="text-4xl">📚</span>
+          <p className="text-lg font-semibold text-ink">{t.home.noClasses}</p>
+          <p className="text-sm text-muted">{t.home.noClassesText}</p>
+          <div className="mt-2 w-full">
+            <AddClassCard classCount={0} wide />
+          </div>
         </div>
-      </div>
+      </>
     );
   }
   const total = classes.reduce((sum, c) => sum + (c.notes?.[0]?.count ?? 0), 0);
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-3">
-        {classes.map((c, i) => {
-          const count = c.notes?.[0]?.count ?? 0;
-          return (
-            <li key={c.id} className="lv-rise" style={{ animationDelay: `${Math.min(i, 8) * 70}ms` }}>
-              <Link
-                href={`/class/${c.id}`}
-                className="relative flex h-36 flex-col justify-between overflow-hidden rounded-2xl p-4 text-white shadow-card transition active:scale-[0.97]"
-                style={{
-                  background: `linear-gradient(145deg, ${c.color}, color-mix(in oklab, ${c.color} 70%, black))`,
-                }}
-              >
-                <span className="pointer-events-none absolute -top-6 -right-6 h-24 w-24 rounded-full bg-white/10" />
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/20 text-2xl backdrop-blur-sm">
-                  {c.emoji}
-                </span>
-                <span>
-                  <span className="line-clamp-2 block text-[17px] leading-snug font-semibold">{c.name}</span>
-                  <span className="text-xs font-medium text-white/80">
-                    {t.common.notesCount(count)}
+      {header}
+
+      {slot && slotClass && (
+        <Link
+          href={`/snap?classId=${slotClass.id}`}
+          className="lv-rise relative flex items-center gap-3 overflow-hidden rounded-2xl py-3.5 pr-3.5 pl-4 text-white shadow-card transition active:scale-[0.98]"
+          style={{ background: classGradient(slotClass.color), animationDelay: "60ms" }}
+        >
+          <span className="pointer-events-none absolute -top-8 -right-6 h-24 w-24 rounded-full bg-white/10" />
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-xl">
+            {slotClass.emoji}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11px] font-bold tracking-[0.07em] text-white/85 uppercase">
+              {current ? t.home.onNow(slot.end_time.slice(0, 5)) : t.home.laterToday(slot.start_time.slice(0, 5))}
+            </span>
+            <span className="block truncate text-[17px] font-bold">{slotClass.name}</span>
+          </span>
+          <span
+            className="relative inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-white px-4 text-sm font-bold"
+            style={{ color: `color-mix(in oklab, ${slotClass.color} 75%, black)` }}
+          >
+            <CameraIcon />
+            {t.home.snapShort}
+          </span>
+        </Link>
+      )}
+
+      {recent.length > 0 && (
+        <section className="lv-rise flex flex-col gap-2" style={{ animationDelay: "120ms" }}>
+          <h2 className="px-0.5 text-xs font-bold tracking-[0.08em] text-muted uppercase">{t.home.recent}</h2>
+          <ul className="flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-card">
+            {recent.map((n, i) => {
+              const cls = Array.isArray(n.classes) ? n.classes[0] : n.classes;
+              return (
+                <li key={n.id} className={i > 0 ? "border-t border-black/5" : ""}>
+                  <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-black/[0.03]">
+                    <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: cls?.color ?? "#64748b" }} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-semibold">
+                        {n.topic || (n.status === "processing" ? t.classPage.reading : t.classPage.untitled)}
+                      </span>
+                      <span className="block truncate text-xs text-muted">
+                        {[cls?.name, t.common.week(n.week_number), shortDay(n.taken_at, locale, timezone)].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                    <Chevron />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
+      <section className="flex flex-col gap-2">
+        <h2 className="lv-rise px-0.5 text-xs font-bold tracking-[0.08em] text-muted uppercase" style={{ animationDelay: "180ms" }}>
+          {t.home.classes}
+        </h2>
+        <ul className="grid grid-cols-2 gap-2.5">
+          {classes.map((c, i) => {
+            const count = c.notes?.[0]?.count ?? 0;
+            return (
+              <li key={c.id} className="lv-rise" style={{ animationDelay: `${200 + Math.min(i, 8) * 50}ms` }}>
+                <Link
+                  href={`/class/${c.id}`}
+                  className="relative flex h-[72px] items-center gap-2.5 overflow-hidden rounded-2xl px-3 text-white shadow-card transition active:scale-[0.97]"
+                  style={{ background: classGradient(c.color) }}
+                >
+                  <span className="pointer-events-none absolute -top-6 -right-6 h-20 w-20 rounded-full bg-white/10" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-xl">
+                    {c.emoji}
                   </span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-        <li className="lv-rise" style={{ animationDelay: `${Math.min(classes.length, 8) * 70}ms` }}>
-          <AddClassCard classCount={classes.length} />
-        </li>
-      </ul>
+                  <span className="min-w-0">
+                    <span className="block truncate text-[15px] leading-snug font-semibold">{c.name}</span>
+                    <span className="block text-xs font-medium text-white/80">{t.common.notesCount(count)}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+          <li className="lv-rise col-span-2" style={{ animationDelay: `${200 + Math.min(classes.length, 8) * 50}ms` }}>
+            <AddClassCard classCount={classes.length} wide />
+          </li>
+        </ul>
+      </section>
+
       {total === 0 && (
         <div className="flex items-start gap-3 rounded-2xl border border-dashed border-brand-200 bg-brand-50/60 p-4">
           <span className="text-2xl">💡</span>
@@ -116,5 +231,31 @@ async function ClassGrid() {
         </div>
       )}
     </>
+  );
+}
+
+/** "Today" style short day in the student's timezone, e.g. "Tue 2 Dec". */
+function shortDay(iso: string, locale: Parameters<typeof intlLocale>[0], timeZone: string) {
+  return new Date(iso).toLocaleDateString(intlLocale(locale), { weekday: "short", day: "numeric", month: "short", timeZone });
+}
+
+function Chevron() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0 text-black/25">
+      <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function CameraIcon() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M4 8.5A2.5 2.5 0 016.5 6h1.2l1.1-1.6A1 1 0 019.6 4h4.8a1 1 0 01.8.4L16.3 6h1.2A2.5 2.5 0 0120 8.5v8a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 014 16.5v-8z"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <circle cx="12" cy="12.5" r="3.3" stroke="currentColor" strokeWidth="2" />
+    </svg>
   );
 }

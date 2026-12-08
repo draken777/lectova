@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import PageShell from "@/components/PageShell";
 import SnapFlow from "@/components/SnapFlow";
@@ -17,9 +16,6 @@ export default async function SnapPage({ searchParams }: PageProps<"/snap">) {
       <Suspense fallback={<Skeleton rows={2} tall />}>
         <SnapLoader searchParams={searchParams} />
       </Suspense>
-      <Link href="/settings" className="text-center text-xs text-muted/70">
-        {t.snap.wrongClass}
-      </Link>
     </PageShell>
   );
 }

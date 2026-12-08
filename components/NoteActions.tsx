@@ -5,7 +5,8 @@ import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { MAX_WEEK } from "@/lib/autosort";
 import type { ClassRow } from "@/lib/types";
-import { card, errorText, inputClass, primaryButton, secondaryButton } from "@/components/ui";
+import { errorText, inputClass, primaryButton, secondaryButton } from "@/components/ui";
+import Sheet from "@/components/Sheet";
 import LanguageToggle from "@/components/LanguageToggle";
 import { NOTE_LANGUAGES, type NoteLanguage } from "@/lib/language";
 import { useT } from "@/components/I18nProvider";
@@ -26,7 +27,7 @@ function randomShareId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(20)), (b) => chars[b % chars.length]).join("");
 }
 
-type Mode = "menu" | "rename" | "move" | "language" | "share" | "delete";
+type Mode = "menu" | "options" | "rename" | "move" | "language" | "share" | "delete";
 
 type Props = {
   note: NoteMeta;
@@ -118,60 +119,70 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
     router.refresh();
   }
 
-  const chip =
-    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-3.5 text-sm font-semibold text-ink shadow-sm transition active:scale-95 disabled:opacity-60";
+  const close = () => {
+    setMode("menu");
+    setError(null);
+  };
+  const row =
+    "flex w-full items-center gap-3 rounded-xl px-2 py-3.5 text-left text-[15.5px] font-semibold text-ink transition active:bg-black/[0.04] disabled:opacity-60";
+  const pick = (m: Mode) => () => {
+    setError(null);
+    setMode(m);
+  };
+  const errorLine = error && <p className={errorText}>{error}</p>;
 
   return (
-    <div className="flex flex-col gap-3 print:hidden">
-      {mode === "menu" && (
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-          <button type="button" className={chip} onClick={() => setMode("share")} disabled={busy}>
+    <>
+      {/* Main actions stay under your thumb while you read. */}
+      <div
+        className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/90 backdrop-blur-md print:hidden"
+        style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      >
+        <div className="mx-auto flex w-full max-w-2xl gap-2 px-4 pt-3">
+          <button type="button" className={`${primaryButton} min-w-0 flex-1 px-3 whitespace-nowrap`} onClick={pick("share")} disabled={busy}>
             {t.note.share}
           </button>
-          <button type="button" className={chip} onClick={downloadPdf} disabled={busy}>
-            {t.note.pdf}
-          </button>
-          <button type="button" className={chip} onClick={onEdit} disabled={busy}>
-            {t.note.edit}
-          </button>
-          <button type="button" className={chip} onClick={() => setMode("rename")} disabled={busy}>
-            {t.note.rename}
-          </button>
-          <button type="button" className={chip} onClick={() => setMode("move")} disabled={busy}>
-            {t.note.move}
-          </button>
-          <button type="button" className={chip} onClick={() => setMode("language")} disabled={busy}>
-            {t.note.language}
-          </button>
-          <button type="button" className={chip} onClick={onRegenerate} disabled={busy}>
-            {t.note.regenerate}
+          <button type="button" className={`${secondaryButton} w-24 shrink-0 px-2 whitespace-nowrap`} onClick={downloadPdf} disabled={busy}>
+            {t.note.pdfShort}
           </button>
           <button
             type="button"
-            className={`${chip} border-red-100 text-red-600`}
-            onClick={() => setMode("delete")}
+            aria-label={t.note.more}
+            className={`${secondaryButton} w-14 shrink-0 px-0 text-xl`}
+            onClick={pick("options")}
             disabled={busy}
           >
-            {t.note.delete}
+            ⋯
           </button>
         </div>
+      </div>
+
+      {mode === "options" && (
+        <Sheet title={t.note.options} onClose={close}>
+          <div className="-mx-2 -mt-2 flex flex-col divide-y divide-black/5">
+            <button type="button" className={row} onClick={() => { close(); onEdit(); }}>{t.note.edit}</button>
+            <button type="button" className={row} onClick={pick("rename")}>{t.note.rename}</button>
+            <button type="button" className={row} onClick={pick("move")}>{t.note.moveLong}</button>
+            <button type="button" className={row} onClick={pick("language")}>{t.note.languageLong}</button>
+            <button type="button" className={row} onClick={() => { close(); onRegenerate(); }}>{t.note.regenerateLong}</button>
+            <button type="button" className={`${row} text-red-600`} onClick={pick("delete")}>{t.note.delete}</button>
+          </div>
+        </Sheet>
       )}
 
       {mode === "rename" && (
-        <div className={`${card} flex flex-col gap-3 p-4`}>
-          <label className="text-sm font-medium" htmlFor="topic">
-            {t.note.topic}
-          </label>
+        <Sheet title={t.note.topic} onClose={close}>
           <input
-            id="topic"
+            aria-label={t.note.topic}
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
             maxLength={120}
             className={inputClass}
             autoFocus
           />
+          {errorLine}
           <div className="flex gap-2">
-            <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setMode("menu")}>
+            <button type="button" className={`${secondaryButton} flex-1`} onClick={close}>
               {t.common.cancel}
             </button>
             <button
@@ -183,12 +194,11 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
               {saving ? t.common.saving : t.common.save}
             </button>
           </div>
-        </div>
+        </Sheet>
       )}
 
       {mode === "move" && (
-        <div className={`${card} flex flex-col gap-3 p-4`}>
-          <p className="text-sm font-medium">{t.note.moveTo}</p>
+        <Sheet title={t.note.moveTo} onClose={close}>
           <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-2">
             <select aria-label={t.note.class} value={classId} onChange={(e) => setClassId(e.target.value)} className={inputClass}>
               {classes.map((c) => (
@@ -205,8 +215,9 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
               ))}
             </select>
           </div>
+          {errorLine}
           <div className="flex gap-2">
-            <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setMode("menu")}>
+            <button type="button" className={`${secondaryButton} flex-1`} onClick={close}>
               {t.common.cancel}
             </button>
             <button
@@ -218,29 +229,28 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
               {saving ? t.note.moving : t.note.moveButton}
             </button>
           </div>
-        </div>
+        </Sheet>
       )}
 
       {mode === "language" && (
-        <div className={`${card} flex flex-col gap-3 p-4`}>
-          <p className="text-sm font-medium">{t.note.rewriteIn}</p>
+        <Sheet title={t.note.rewriteIn} onClose={close}>
           <LanguageToggle value={language} onChange={setLanguage} disabled={saving} />
           <p className="text-xs text-muted">{t.note.rewriteHelp}</p>
+          {errorLine}
           <div className="flex gap-2">
-            <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setMode("menu")}>
+            <button type="button" className={`${secondaryButton} flex-1`} onClick={close}>
               {t.common.cancel}
             </button>
             <button type="button" className={`${primaryButton} flex-1`} disabled={saving} onClick={changeLanguage}>
               {saving ? t.common.saving : t.note.rewriteButton(NOTE_LANGUAGES.find((l) => l.code === language)?.label ?? "")}
             </button>
           </div>
-        </div>
+        </Sheet>
       )}
 
       {mode === "share" && (
-        <div className={`${card} flex flex-col gap-3 p-4`}>
-          <p className="font-semibold">{t.share.title}</p>
-          <p className="text-xs text-muted">{t.share.help}</p>
+        <Sheet title={t.share.title} onClose={close}>
+          <p className="-mt-2 text-sm text-muted">{t.share.help}</p>
           {shareId ? (
             <>
               <input readOnly value={shareUrl} onFocus={(e) => e.target.select()} className={`${inputClass} text-sm`} />
@@ -254,8 +264,9 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
                   </button>
                 )}
               </div>
+              {errorLine}
               <div className="flex gap-2">
-                <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setMode("menu")}>
+                <button type="button" className={`${secondaryButton} flex-1`} onClick={close}>
                   {t.common.done}
                 </button>
                 <button
@@ -269,24 +280,27 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
               </div>
             </>
           ) : (
-            <div className="flex gap-2">
-              <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setMode("menu")}>
-                {t.common.cancel}
-              </button>
-              <button type="button" className={`${primaryButton} flex-[2]`} disabled={saving} onClick={() => setSharing(true)}>
-                {saving ? t.share.creating : t.share.create}
-              </button>
-            </div>
+            <>
+              {errorLine}
+              <div className="flex gap-2">
+                <button type="button" className={`${secondaryButton} flex-1`} onClick={close}>
+                  {t.common.cancel}
+                </button>
+                <button type="button" className={`${primaryButton} flex-[2]`} disabled={saving} onClick={() => setSharing(true)}>
+                  {saving ? t.share.creating : t.share.create}
+                </button>
+              </div>
+            </>
           )}
-        </div>
+        </Sheet>
       )}
 
       {mode === "delete" && (
-        <div className="flex flex-col gap-2 rounded-2xl border border-red-100 bg-red-50 p-4">
-          <p className="font-semibold text-red-800">{t.note.deleteTitle}</p>
-          <p className="text-sm text-red-700">{t.note.deleteText}</p>
+        <Sheet title={t.note.deleteTitle} onClose={close}>
+          <p className="-mt-2 text-sm text-muted">{t.note.deleteText}</p>
+          {errorLine}
           <div className="flex gap-2">
-            <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setMode("menu")}>
+            <button type="button" className={`${secondaryButton} flex-1`} onClick={close}>
               {t.common.cancel}
             </button>
             <button
@@ -298,9 +312,10 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
               {saving ? t.note.deleting : t.common.delete}
             </button>
           </div>
-        </div>
+        </Sheet>
       )}
-      {error && <p className={errorText}>{error}</p>}
-    </div>
+
+      {mode === "menu" && error && <p className={`${errorText} print:hidden`}>{error}</p>}
+    </>
   );
 }
