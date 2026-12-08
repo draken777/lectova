@@ -134,7 +134,7 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
         }}
         onRegenerate={generate}
       />
-      <NoteView markdown={note.content_md} />
+      <NoteView markdown={note.content_md} hideTitle />
     </div>
   );
 }

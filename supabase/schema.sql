@@ -9,6 +9,7 @@ create table profiles (
   full_name text,
   semester_start date not null default current_date,
   timezone text not null default 'Asia/Baku',
+  note_language text not null default 'en' check (note_language in ('en', 'az')),
   created_at timestamptz default now()
 );
 
@@ -42,6 +43,7 @@ create table notes (
   status text not null default 'processing'
     check (status in ('processing', 'ready', 'failed')),
   error text,
+  language text not null default 'en' check (language in ('en', 'az')),  -- language the AI writes in
   taken_at timestamptz not null default now(),
   share_id text unique,            -- public share link; null = not shared
   created_at timestamptz default now(),

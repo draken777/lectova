@@ -6,6 +6,7 @@ import NoteLive, { type NoteState } from "@/components/NoteLive";
 import PhotoStrip from "@/components/PhotoStrip";
 import { createClient } from "@/lib/supabase/server";
 import type { ClassRow } from "@/lib/types";
+import { toNoteLanguage } from "@/lib/language";
 
 export default function NotePage({ params }: PageProps<"/note/[noteId]">) {
   return (
@@ -31,7 +32,8 @@ async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["pa
     supabase
     .from("notes")
     .select(
-      "id, class_id, week_number, topic, content_md, status, error, updated_at, classes(name, emoji, color), note_photos(storage_path, position)",
+      // "*" (not a column list) so the page still loads before the language column exists.
+      "*, classes(name, emoji, color), note_photos(storage_path, position)",
     )
     .eq("id", noteId)
     .maybeSingle(),
@@ -90,6 +92,7 @@ async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["pa
           weekNumber: note.week_number,
           topic: note.topic,
           photoPaths: paths,
+          language: toNoteLanguage((note as { language?: string }).language),
         }}
       />
       </main>

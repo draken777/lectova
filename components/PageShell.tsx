@@ -35,7 +35,7 @@ export function TopBar({
   center?: ReactNode;
 }) {
   return (
-    <header className="sticky top-0 z-20 border-b border-transparent bg-paper/85 backdrop-blur-md supports-[backdrop-filter]:bg-paper/70">
+    <header className="sticky top-0 z-20 print:hidden border-b border-transparent bg-paper/85 backdrop-blur-md supports-[backdrop-filter]:bg-paper/70">
       <div className="mx-auto flex h-14 w-full max-w-md items-center justify-between gap-2 px-4">
         <div className="min-w-0 flex-1">
           {backHref && (

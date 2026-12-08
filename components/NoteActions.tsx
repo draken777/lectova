@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/client";
 import { MAX_WEEK } from "@/lib/autosort";
 import type { ClassRow } from "@/lib/types";
 import { card, errorText, inputClass, primaryButton, secondaryButton } from "@/components/ui";
+import LanguageToggle from "@/components/LanguageToggle";
+import { NOTE_LANGUAGES, type NoteLanguage } from "@/lib/language";
 
 export type NoteMeta = {
   id: string;
@@ -13,9 +15,10 @@ export type NoteMeta = {
   weekNumber: number;
   topic: string | null;
   photoPaths: string[];
+  language: NoteLanguage;
 };
 
-type Mode = "menu" | "rename" | "move" | "delete";
+type Mode = "menu" | "rename" | "move" | "language" | "delete";
 
 type Props = {
   note: NoteMeta;
@@ -32,6 +35,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
   const [topic, setTopic] = useState(note.topic ?? "");
   const [classId, setClassId] = useState(note.classId);
   const [week, setWeek] = useState(note.weekNumber);
+  const [language, setLanguage] = useState<NoteLanguage>(note.language);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,6 +51,20 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
     setMode("menu");
     router.refresh();
     return true;
+  }
+
+  /** Save the new language, then make the notes again from the same photos. */
+  async function changeLanguage() {
+    if (language === note.language) return setMode("menu");
+    if (await update({ language })) onRegenerate();
+  }
+
+  /** Opens the print dialog; "Save as PDF" there gives a clean PDF of just the note. */
+  function downloadPdf() {
+    const original = document.title;
+    document.title = note.topic ? `${note.topic} - Lectova` : "Lectova note"; // becomes the file name
+    window.addEventListener("afterprint", () => (document.title = original), { once: true });
+    window.print();
   }
 
   async function remove() {
@@ -67,9 +85,12 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
     "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-black/[0.07] bg-white px-3.5 text-sm font-semibold text-ink shadow-sm transition active:scale-95 disabled:opacity-60";
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 print:hidden">
       {mode === "menu" && (
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          <button type="button" className={chip} onClick={downloadPdf} disabled={busy}>
+            📄 Download PDF
+          </button>
           <button type="button" className={chip} onClick={onEdit} disabled={busy}>
             ✏️ Edit text
           </button>
@@ -78,6 +99,9 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
           </button>
           <button type="button" className={chip} onClick={() => setMode("move")} disabled={busy}>
             📁 Move
+          </button>
+          <button type="button" className={chip} onClick={() => setMode("language")} disabled={busy}>
+            🌐 Language
           </button>
           <button type="button" className={chip} onClick={onRegenerate} disabled={busy}>
             ↻ Regenerate
@@ -152,6 +176,22 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
               onClick={() => update({ class_id: classId, week_number: week })}
             >
               {saving ? "Moving…" : "Move"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {mode === "language" && (
+        <div className={`${card} flex flex-col gap-3 p-4`}>
+          <p className="text-sm font-medium">Write this note in</p>
+          <LanguageToggle value={language} onChange={setLanguage} disabled={saving} />
+          <p className="text-xs text-muted">The AI reads the photos again and rewrites the note. Your text edits will be replaced.</p>
+          <div className="flex gap-2">
+            <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setMode("menu")}>
+              Cancel
+            </button>
+            <button type="button" className={`${primaryButton} flex-1`} disabled={saving} onClick={changeLanguage}>
+              {saving ? "Saving…" : `Rewrite in ${NOTE_LANGUAGES.find((l) => l.code === language)?.label}`}
             </button>
           </div>
         </div>

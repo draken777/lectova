@@ -2,6 +2,7 @@
 // Also used for "Try again" / regenerate: it resets the note to processing first.
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { toNoteLanguage } from "@/lib/language";
 import { boardToNotes, FriendlyAIError, isAIConfigured, type BoardImage } from "@/lib/ai/boardToNotes";
 
 export const maxDuration = 60;
@@ -20,7 +21,7 @@ export async function POST(request: NextRequest) {
   // Row-level security means this only finds the note if this user owns it.
   const { data: note } = await supabase
     .from("notes")
-    .select("id, topic, week_number, classes(name), note_photos(storage_path, position)")
+    .select("*, classes(name), note_photos(storage_path, position)")
     .eq("id", noteId)
     .maybeSingle();
   if (!note) return NextResponse.json({ error: "Note not found." }, { status: 404 });
@@ -62,6 +63,7 @@ export async function POST(request: NextRequest) {
       className,
       weekNumber: note.week_number,
       topic: note.topic,
+      language: toNoteLanguage(note.language),
     });
     const { error } = await supabase
       .from("notes")

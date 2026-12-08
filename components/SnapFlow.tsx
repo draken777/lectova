@@ -7,7 +7,9 @@ import { autosort, type AutosortSlot } from "@/lib/autosort";
 import type { ClassRow } from "@/lib/types";
 import PhotoPicker, { type PickedPhoto } from "@/components/PhotoPicker";
 import ClassWeekPicker from "@/components/ClassWeekPicker";
-import { errorText, primaryButton } from "@/components/ui";
+import { errorText, label, primaryButton } from "@/components/ui";
+import LanguageToggle from "@/components/LanguageToggle";
+import type { NoteLanguage } from "@/lib/language";
 
 type Props = {
   classes: ClassRow[];
@@ -16,14 +18,17 @@ type Props = {
   timezone: string;
   /** Set when the user started from inside a class page: always file into that class. */
   presetClassId?: string;
+  /** The language the student picked last time. */
+  defaultLanguage: NoteLanguage;
 };
 
 /** Snap flow: photos → detected class + week (editable) → upload → note page. */
-export default function SnapFlow({ classes, slots, semesterStart, timezone, presetClassId }: Props) {
+export default function SnapFlow({ classes, slots, semesterStart, timezone, presetClassId, defaultLanguage }: Props) {
   const router = useRouter();
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [manual, setManual] = useState<{ classId: string; weekNumber: number } | null>(null);
   const [topic, setTopic] = useState("");
+  const [language, setLanguage] = useState<NoteLanguage>(defaultLanguage);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -63,6 +68,7 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
         week_number: weekNumber,
         topic: topic.trim() || null,
         status: "processing",
+        language,
         taken_at: takenAtIso(),
       })
       .select("id")
@@ -95,6 +101,11 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
       return setError("Upload failed. Check your internet and try again.");
     }
 
+    // Remember the language for next time (not important if it fails).
+    if (language !== defaultLanguage) {
+      supabase.from("profiles").update({ note_language: language }).eq("id", uid).then(() => {});
+    }
+
     // Start the AI in the background; the note page shows progress.
     fetch("/api/notes/generate", {
       method: "POST",
@@ -125,6 +136,10 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
               setTopic(v.topic);
             }}
           />
+          <div className="flex flex-col gap-2">
+            <span className={label}>Write the notes in</span>
+            <LanguageToggle value={language} onChange={setLanguage} disabled={busy} />
+          </div>
           {error && <p className={errorText}>{error}</p>}
           <button type="button" onClick={makeNotes} disabled={busy} className={`${primaryButton} h-14 text-lg shadow-float`}>
             {status ?? "✨ Make notes"}

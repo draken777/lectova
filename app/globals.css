@@ -49,3 +49,40 @@ button, a { touch-action: manipulation; }
 .note-md th { background: #f9fafb; font-weight: 600; }
 .note-md .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.25rem 0; }
 .note-md blockquote { border-left: 4px solid var(--color-brand-200); padding-left: 0.75rem; color: #4b5563; }
+
+/* ── Download PDF (print): just the note, black on white, nothing cut off ── */
+@media print {
+  @page {
+    margin: 16mm 14mm;
+  }
+  html,
+  body {
+    background: #fff !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .note-md {
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+  }
+  .note-md pre {
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow: visible;
+  }
+  .note-md .katex-display {
+    overflow: visible;
+  }
+  .note-md pre,
+  .note-md .katex-display,
+  .note-md table,
+  .note-md tr {
+    break-inside: avoid;
+  }
+  .note-md h1,
+  .note-md h2,
+  .note-md h3 {
+    break-after: avoid;
+  }
+}

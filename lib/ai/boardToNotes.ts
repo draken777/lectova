@@ -2,6 +2,7 @@
 // Prompt from mds/TECH_SPEC.md §7.
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
+import type { NoteLanguage } from "@/lib/language";
 
 export type BoardImage = { data: string; mediaType: "image/jpeg" | "image/png" | "image/webp" };
 
@@ -10,6 +11,7 @@ export type BoardToNotesInput = {
   className: string;
   weekNumber: number;
   topic: string | null;
+  language: NoteLanguage;
 };
 
 export type BoardToNotesResult = { markdown: string; title: string | null };
@@ -21,7 +23,21 @@ export function isAIConfigured() {
   return Boolean(process.env.ANTHROPIC_API_KEY);
 }
 
-function systemPrompt({ className, weekNumber, topic }: Omit<BoardToNotesInput, "images">) {
+const HEADINGS: Record<NoteLanguage, { summary: string; notes: string; terms: string; questions: string }> = {
+  en: { summary: "Summary", notes: "Notes", terms: "Key terms", questions: "Possible exam questions" },
+  az: { summary: "Xülasə", notes: "Qeydlər", terms: "Əsas terminlər", questions: "Mümkün imtahan sualları" },
+};
+
+const LANGUAGE_RULE: Record<NoteLanguage, string> = {
+  en: "- Write the whole note in English. If the board is in another language, translate it.",
+  az: `- Write the whole note in Azerbaijani (Azərbaycan dili, Latin alphabet with ə, ğ, ı, ö, ü, ç, ş).
+  If the board is in another language, translate it. Use the standard Azerbaijani academic terms;
+  if a technical term has no common Azerbaijani form, keep the original in parentheses once, e.g. "yığın (stack)".
+  Do not translate code, variable names, or anything inside LaTeX formulas.`,
+};
+
+function systemPrompt({ className, weekNumber, topic, language }: Omit<BoardToNotesInput, "images">) {
+  const h = HEADINGS[language];
   return `You turn photos of a university lecture whiteboard into clear, complete study notes.
 
 Course: ${className}. Week ${weekNumber}. Topic (may be empty): ${topic ?? ""}.
@@ -38,17 +54,17 @@ Rules:
   Write multi-letter subscripts as text: v_{\\text{cm}}. Evaluation limits: \\Big|_{0}^{L}.
 - Code: fenced code blocks with the language (e.g. \`\`\`c).
 - Diagrams: describe them briefly in words, or as a small table if suitable.
-- Write in the same language as the board.
+${LANGUAGE_RULE[language]}
 
 Output format (markdown only, no preamble):
 # <short topic title>
-## Summary
+## ${h.summary}
 <3–5 sentences>
-## Notes
+## ${h.notes}
 <structured sections with headings, bullet points, formulas, code>
-## Key terms
+## ${h.terms}
 <term — one-line definition>
-## Possible exam questions
+## ${h.questions}
 <3–5 questions>`;
 }
 

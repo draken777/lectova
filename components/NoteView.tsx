@@ -10,9 +10,10 @@ import "highlight.js/styles/github.css";
 import { tidyMath } from "@/lib/tidyMath";
 
 /** Renders AI notes: headings, lists, tables, LaTeX formulas and highlighted code. */
-export default function NoteView({ markdown }: { markdown: string }) {
+/** hideTitle: the page already shows the topic as its heading, so skip the note's own "# title". */
+export default function NoteView({ markdown, hideTitle = false }: { markdown: string; hideTitle?: boolean }) {
   return (
-    <article className="note-md rounded-2xl border border-black/5 bg-white px-5 py-6 shadow-card">
+    <article className={`note-md ${hideTitle ? "[&>h1:first-child]:hidden" : ""} rounded-2xl border border-black/5 bg-white px-5 py-6 shadow-card`}>
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex, rehypeHighlight]}>
         {tidyMath(markdown)}
       </ReactMarkdown>

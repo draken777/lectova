@@ -7,6 +7,7 @@ import Skeleton from "@/components/Skeleton";
 import { createClient } from "@/lib/supabase/server";
 import type { AutosortSlot } from "@/lib/autosort";
 import type { ClassRow } from "@/lib/types";
+import { toNoteLanguage } from "@/lib/language";
 
 // The title shows instantly; classes + schedule stream in.
 export default function SnapPage({ searchParams }: PageProps<"/snap">) {
@@ -28,7 +29,7 @@ async function SnapLoader({ searchParams }: { searchParams: PageProps<"/snap">["
   const [classesRes, slotsRes, profileRes] = await Promise.all([
     supabase.from("classes").select("id, name, color, emoji").order("created_at"),
     supabase.from("class_slots").select("class_id, weekday, start_time, end_time"),
-    supabase.from("profiles").select("semester_start, timezone").maybeSingle(),
+    supabase.from("profiles").select("*").maybeSingle(), // "*" so it still works before the language column exists
   ]);
 
   if (classesRes.error || slotsRes.error) {
@@ -51,6 +52,7 @@ async function SnapLoader({ searchParams }: { searchParams: PageProps<"/snap">["
       semesterStart={profileRes.data?.semester_start ?? today}
       timezone={profileRes.data?.timezone ?? "Asia/Baku"}
       presetClassId={preset}
+      defaultLanguage={toNoteLanguage((profileRes.data as { note_language?: string } | null)?.note_language)}
     />
   );
 }
