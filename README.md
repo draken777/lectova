@@ -1,4 +1,4 @@
-# BoardSnap
+# Lectova
 
 Snap the whiteboard → get exam-ready notes, filed by Class → Week → Topic.
 Specs: `mds/PRODUCT_SPEC.md`, `mds/TECH_SPEC.md`, `mds/BUILD_PLAN.md`, `CLAUDE.md`.
@@ -50,7 +50,7 @@ The app runs even before `.env.local` is filled in (pages are placeholders for n
 ### Google sign-in
 
 1. console.cloud.google.com → create a project → **APIs & Services → OAuth consent screen**:
-   External, app name BoardSnap, your email. Add yourself as a test user, or publish the app so anyone can sign in.
+   External, app name Lectova, your email. Add yourself as a test user, or publish the app so anyone can sign in.
 2. **Credentials → Create credentials → OAuth client ID** → Web application.
    Authorized redirect URI: `https://<your-project-ref>.supabase.co/auth/v1/callback`
    (Supabase shows this exact URL on the Google provider page).
@@ -66,16 +66,10 @@ The app runs even before `.env.local` is filled in (pages are placeholders for n
 
 ## Deploy to Vercel
 
-1. Create a **private** GitHub repo and push this folder:
-   ```bash
-   git init && git add . && git commit -m "Day 1 scaffold"
-   git branch -M main
-   git remote add origin https://github.com/<you>/boardsnap.git
-   git push -u origin main
-   ```
+1. The code lives in the private repo `github.com/draken777/lectova` (get updates with `git pull` or VS Code's Sync button).
 2. vercel.com → **Add New → Project** → import the repo. Framework is detected as Next.js.
 3. Under **Environment Variables**, add every key from `.env.example` with your real values.
-4. **Deploy**. Every push to `main` redeploys automatically.
+4. **Deploy**. Every push to the repo's default branch redeploys automatically.
 5. In Supabase → Authentication → URL Configuration, set the Site URL to your Vercel URL.
 
 ## Folder map

@@ -1,6 +1,6 @@
-# BoardSnap — Project Instructions for Claude
+# Lectova — Project Instructions for Claude
 
-> Working name is **BoardSnap**. If the name changes, replace it everywhere.
+> App name is **Lectova** (formerly BoardSnap). If the name changes, replace it everywhere.
 
 ## What we are building
 A mobile-first web app (PWA) for university students. Students photograph the

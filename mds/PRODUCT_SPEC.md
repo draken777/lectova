@@ -1,4 +1,4 @@
-# BoardSnap — Product Spec
+# Lectova — Product Spec
 
 ## 1. Problem
 Students struggle to stay focused for a full lecture. Instead of writing notes,
@@ -7,7 +7,7 @@ lesson. Those photos get lost in the phone gallery between selfies and screensho
 and are almost never used again. When exams come, students have no usable notes.
 
 ## 2. Solution
-BoardSnap: **take a photo of the board — get organized, exam-ready notes.**
+Lectova: **take a photo of the board — get organized, exam-ready notes.**
 - Photos are turned into full, readable notes by AI (handwriting, formulas, code).
 - Notes are filed automatically by **class and week** using the student's schedule.
 - Before exams, **Exam mode** collects a whole class into a summary + practice questions.
@@ -64,7 +64,7 @@ BoardSnap: **take a photo of the board — get organized, exam-ready notes.**
 9. **Settings** — classes & schedule, semester start, log out.
 
 ## 7. Main user flow (the demo)
-1. Student opens BoardSnap during PP1 on Monday 10:40.
+1. Student opens Lectova during PP1 on Monday 10:40.
 2. Taps 📸, takes 2 photos of the board.
 3. App shows: **"PP1 · Week 13"** (auto-detected). Student taps "Make notes".
 4. ~10 seconds later: clean notes titled "Variable Arguments in C" with explanation,
@@ -77,7 +77,7 @@ BoardSnap: **take a photo of the board — get organized, exam-ready notes.**
 - Weekly active users (snapped at least once this week)
 - Total photos converted / notes created
 - % of auto-sort suggestions accepted without change
-- Survey: "Would you be disappointed if BoardSnap disappeared?" (% very disappointed)
+- Survey: "Would you be disappointed if Lectova disappeared?" (% very disappointed)
 
 ## 9. Business model (for the pitch)
 - **Free:** up to 30 notes per month.

@@ -1,4 +1,4 @@
-# BoardSnap — Fast Build Plan (3 days build → 11 days users)
+# Lectova — Fast Build Plan (3 days build → 11 days users)
 
 **Days 1–3: build and launch. Days 4–14: get active users, improve, pitch.**
 Rule: **the app is live and in classmates' hands by the end of Day 3.**
@@ -79,7 +79,7 @@ sessions; test on your real phone after every block.
 > regenerate, delete."
 
 **Afternoon — share link + landing page (≈2–3 h)**
-- [ ] Public read-only share link for a note, with a "Make your own notes with BoardSnap" button
+- [ ] Public read-only share link for a note, with a "Make your own notes with Lectova" button
       (this is your growth engine — every shared note brings new users)
 - [ ] Simple landing page: headline, 3 benefits, screenshot, "Start free"
 - [ ] Basic PWA manifest + icon (Add to home screen)

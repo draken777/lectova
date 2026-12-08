@@ -1,4 +1,4 @@
-# BoardSnap — Technical Spec
+# Lectova — Technical Spec
 
 ## 1. Stack
 | Layer | Choice | Why |

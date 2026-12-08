@@ -1,4 +1,4 @@
--- BoardSnap database schema. Run once in Supabase → SQL Editor → New query → Run.
+-- Lectova database schema. Run once in Supabase → SQL Editor → New query → Run.
 -- Safe to read top to bottom: tables, row-level security, share links, storage.
 
 -- ───────────────────────── Tables ─────────────────────────
