@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { autosort, type AutosortSlot } from "@/lib/autosort";
-import { GENERAL_CLASS, type ClassRow } from "@/lib/types";
+import { GENERAL_CLASS, isGeneralClass, type ClassRow } from "@/lib/types";
+import { useT } from "@/components/I18nProvider";
 import PhotoPicker, { type PickedPhoto } from "@/components/PhotoPicker";
 import ClassWeekPicker from "@/components/ClassWeekPicker";
 import { errorText, label, primaryButton } from "@/components/ui";
@@ -25,6 +26,7 @@ type Props = {
 /** Snap flow: photos → detected class + week (editable) → upload → note page. */
 export default function SnapFlow({ classes, slots, semesterStart, timezone, presetClassId, defaultLanguage }: Props) {
   const router = useRouter();
+  const t = useT();
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [manual, setManual] = useState<{ classId: string; weekNumber: number } | null>(null);
   const [topic, setTopic] = useState("");
@@ -38,46 +40,43 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
     return autosort({ takenAt, slots, semesterStart, timezone });
   }, [photos, slots, semesterStart, timezone]);
 
-  const generalId = classes.find((c) => c.name === GENERAL_CLASS.name)?.id;
+  const generalId = classes.find(isGeneralClass)?.id;
   const classId = manual?.classId ?? presetClassId ?? detected.classId ?? generalId ?? "";
   const weekNumber = manual?.weekNumber ?? detected.weekNumber;
 
-  let hint =
-    classes.length === 0
-      ? "Saved under General. Add your classes in Settings any time."
-      : "Pick the class, or leave it in General.";
+  let hint = classes.length === 0 ? t.snap.hintNoClasses : t.snap.hintPick;
   if (manual) hint = "";
-  else if (presetClassId) hint = "Week detected from the date. You can change it.";
-  else if (detected.classId && detected.confidence === "high") hint = "Detected from your schedule. Tap to change.";
-  else if (detected.classId) hint = "Best guess from your schedule. Please check.";
+  else if (presetClassId) hint = t.snap.hintPreset;
+  else if (detected.classId && detected.confidence === "high") hint = t.snap.hintHigh;
+  else if (detected.classId) hint = t.snap.hintGuess;
 
   const takenAtIso = () =>
     new Date(photos.length ? Math.min(...photos.map((p) => p.takenAt)) : Date.now()).toISOString();
 
   async function makeNotes() {
-    if (photos.length === 0) return setError("Add at least one photo.");
+    if (photos.length === 0) return setError(t.snap.addPhoto);
     setError(null);
     const supabase = createClient();
     const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) return setError("You're logged out. Please log in again.");
+    if (!auth.user) return setError(t.common.loggedOut);
     const uid = auth.user.id;
 
     // No class picked: file it under "General" (create that class the first time).
     let targetClassId = classId;
     if (!targetClassId) {
-      targetClassId = classes.find((c) => c.name === GENERAL_CLASS.name)?.id ?? "";
+      targetClassId = generalId ?? "";
       if (!targetClassId) {
         const { data: general, error: classError } = await supabase
           .from("classes")
-          .insert({ user_id: uid, ...GENERAL_CLASS })
+          .insert({ user_id: uid, ...GENERAL_CLASS, name: t.common.general })
           .select("id")
           .single();
-        if (classError || !general) return setError("Couldn't create the note. Check your internet and try again.");
+        if (classError || !general) return setError(t.snap.createError);
         targetClassId = general.id;
       }
     }
 
-    setStatus("Creating note…");
+    setStatus(t.snap.creating);
     const { data: note, error: noteError } = await supabase
       .from("notes")
       .insert({
@@ -93,13 +92,13 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
       .single();
     if (noteError || !note) {
       setStatus(null);
-      return setError("Couldn't create the note. Check your internet and try again.");
+      return setError(t.snap.createError);
     }
 
     const paths: string[] = [];
     try {
       for (let i = 0; i < photos.length; i++) {
-        setStatus(`Uploading photo ${i + 1} of ${photos.length}…`);
+        setStatus(t.snap.uploading(i + 1, photos.length));
         const path = `${uid}/${note.id}/${i}.jpg`;
         const { error: upErr } = await supabase.storage
           .from("board-photos")
@@ -116,7 +115,7 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
       if (paths.length) await supabase.storage.from("board-photos").remove(paths);
       await supabase.from("notes").delete().eq("id", note.id);
       setStatus(null);
-      return setError("Upload failed. Check your internet and try again.");
+      return setError(t.snap.uploadError);
     }
 
     // Remember the language for next time (not important if it fails).
@@ -131,7 +130,7 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
       body: JSON.stringify({ noteId: note.id }),
     }).catch(() => {});
 
-    setStatus("Done! Opening your note…");
+    setStatus(t.snap.opening);
     photos.forEach((p) => URL.revokeObjectURL(p.url));
     router.push(`/note/${note.id}`);
   }
@@ -155,12 +154,12 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
             }}
           />
           <div className="flex flex-col gap-2">
-            <span className={label}>Write the notes in</span>
+            <span className={label}>{t.language.noteLanguage}</span>
             <LanguageToggle value={language} onChange={setLanguage} disabled={busy} />
           </div>
           {error && <p className={errorText}>{error}</p>}
           <button type="button" onClick={makeNotes} disabled={busy} className={`${primaryButton} h-14 text-lg shadow-float`}>
-            {status ?? "✨ Make notes"}
+            {status ?? t.snap.make}
           </button>
         </>
       )}

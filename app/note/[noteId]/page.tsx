@@ -7,13 +7,15 @@ import PhotoStrip from "@/components/PhotoStrip";
 import { createClient } from "@/lib/supabase/server";
 import type { ClassRow } from "@/lib/types";
 import { toNoteLanguage } from "@/lib/language";
+import { getT } from "@/lib/i18n/server";
 
-export default function NotePage({ params }: PageProps<"/note/[noteId]">) {
+export default async function NotePage({ params }: PageProps<"/note/[noteId]">) {
+  const t = await getT();
   return (
     <Suspense
       fallback={
         <>
-          <TopBar backHref="/library" backLabel="Classes" />
+          <TopBar backHref="/library" backLabel={t.classPage.back} />
           <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-2 pb-10">
             <Skeleton rows={3} />
           </main>
@@ -27,6 +29,7 @@ export default function NotePage({ params }: PageProps<"/note/[noteId]">) {
 
 async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["params"] }) {
   const { noteId } = await params;
+  const t = await getT();
   const supabase = await createClient();
   const [{ data: note }, { data: classList }] = await Promise.all([
     supabase
@@ -62,7 +65,7 @@ async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["pa
 
   return (
     <>
-      <TopBar backHref={`/class/${note.class_id}`} backLabel={cls?.name ?? "Back"} />
+      <TopBar backHref={`/class/${note.class_id}`} backLabel={cls?.name ?? t.common.back} />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-2 pb-12">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold">
@@ -75,13 +78,13 @@ async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["pa
               {cls.name}
             </span>
           )}
-          <span className="rounded-full bg-black/[0.05] px-2.5 py-1 text-muted">Week {note.week_number}</span>
+          <span className="rounded-full bg-black/[0.05] px-2.5 py-1 text-muted">{t.common.week(note.week_number)}</span>
         </div>
         <h1 className="text-[1.6rem] leading-tight font-bold tracking-tight text-ink">
-          {note.topic ?? (note.status === "processing" ? "New note" : "Untitled note")}
+          {note.topic ?? (note.status === "processing" ? t.note.newNote : t.note.untitled)}
         </h1>
       </header>
-      <PhotoStrip urls={urls} />
+      <PhotoStrip urls={urls} altFor={t.note.photo} />
       <NoteLive
         noteId={note.id}
         initial={initial}

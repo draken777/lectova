@@ -8,7 +8,12 @@ const QUALITY = 0.8;
 const UPLOADABLE = ["image/jpeg"]; // stored and sent to the AI as JPEG
 const MAX_RAW_UPLOAD = 4.5 * 1024 * 1024;
 
-export class PhotoReadError extends Error {}
+/** code tells the UI which message to show (translated there). */
+export class PhotoReadError extends Error {
+  constructor(public code: "heic" | "cantRead") {
+    super(code);
+  }
+}
 
 type Drawable = { source: CanvasImageSource; width: number; height: number; done: () => void };
 
@@ -82,9 +87,5 @@ export async function compressImage(file: File): Promise<Blob> {
   if (UPLOADABLE.includes(file.type) && file.size <= MAX_RAW_UPLOAD) return file;
 
   const isHeic = /hei[cf]/i.test(file.type) || /\.hei[cf]$/i.test(file.name);
-  throw new PhotoReadError(
-    isHeic
-      ? "This phone saved the photo as HEIC, which the browser can't open. On iPhone: Settings → Camera → Formats → Most Compatible, then try again."
-      : "Couldn't read this photo on your phone. Try again, or pick it from the gallery.",
-  );
+  throw new PhotoReadError(isHeic ? "heic" : "cantRead");
 }

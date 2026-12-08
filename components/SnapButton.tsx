@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 /** Big floating "Snap" button. Pass classId to file the photo into that class. */
-export default function SnapButton({ classId, label = "Snap the board" }: { classId?: string; label?: string }) {
+export default function SnapButton({ classId, label }: { classId?: string; label: string }) {
   const href = classId ? `/snap?classId=${classId}` : "/snap";
   return (
     <div

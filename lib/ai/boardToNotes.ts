@@ -16,8 +16,14 @@ export type BoardToNotesInput = {
 
 export type BoardToNotesResult = { markdown: string; title: string | null };
 
-/** Thrown with a message that is safe to show to the student. */
-export class FriendlyAIError extends Error {}
+/** Thrown with a code the API route turns into a translated, student-friendly message. */
+export type AIErrorCode =
+  | "notConfigured" | "badKey" | "busy" | "timeout" | "noCredit" | "apiError" | "unreachable" | "refused" | "empty";
+export class FriendlyAIError extends Error {
+  constructor(public code: AIErrorCode, public status = "?") {
+    super(code);
+  }
+}
 
 export function isAIConfigured() {
   return Boolean(process.env.ANTHROPIC_API_KEY);
@@ -26,6 +32,7 @@ export function isAIConfigured() {
 const HEADINGS: Record<NoteLanguage, { summary: string; notes: string; terms: string; questions: string }> = {
   en: { summary: "Summary", notes: "Notes", terms: "Key terms", questions: "Possible exam questions" },
   az: { summary: "Xülasə", notes: "Qeydlər", terms: "Əsas terminlər", questions: "Mümkün imtahan sualları" },
+  ru: { summary: "Кратко", notes: "Конспект", terms: "Ключевые термины", questions: "Возможные вопросы на экзамене" },
 };
 
 const LANGUAGE_RULE: Record<NoteLanguage, string> = {
@@ -34,6 +41,10 @@ const LANGUAGE_RULE: Record<NoteLanguage, string> = {
   If the board is in another language, translate it. Use the standard Azerbaijani academic terms;
   if a technical term has no common Azerbaijani form, keep the original in parentheses once, e.g. "yığın (stack)".
   Do not translate code, variable names, or anything inside LaTeX formulas.`,
+  ru: `- Write the whole note in Russian. If the board is in another language, translate it.
+  Use standard Russian academic terminology; if a technical term is usually left in English, keep it,
+  e.g. "стек (stack)". Do not translate code, variable names, or anything inside LaTeX formulas.
+  Inside LaTeX, write Russian words with \\text{...}.`,
 };
 
 function systemPrompt({ className, weekNumber, topic, language }: Omit<BoardToNotesInput, "images">) {
@@ -76,9 +87,7 @@ export function parseTitle(markdown: string): string | null {
 
 export async function boardToNotes(input: BoardToNotesInput): Promise<BoardToNotesResult> {
   if (!isAIConfigured()) {
-    throw new FriendlyAIError(
-      "AI isn't set up yet: add ANTHROPIC_API_KEY to .env.local (or Vercel) and restart the app.",
-    );
+    throw new FriendlyAIError("notConfigured");
   }
   const client = new Anthropic({ timeout: 55_000, maxRetries: 1 });
   const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5"; // read on every request
@@ -111,26 +120,26 @@ export async function boardToNotes(input: BoardToNotesInput): Promise<BoardToNot
     });
   } catch (error) {
     if (error instanceof Anthropic.AuthenticationError) {
-      throw new FriendlyAIError("The Anthropic API key is wrong. Check ANTHROPIC_API_KEY.");
+      throw new FriendlyAIError("badKey");
     }
     if (error instanceof Anthropic.RateLimitError) {
-      throw new FriendlyAIError("The AI is busy right now. Wait a minute and try again.");
+      throw new FriendlyAIError("busy");
     }
     if (error instanceof Anthropic.APIConnectionTimeoutError) {
-      throw new FriendlyAIError("The AI took too long. Try again, maybe with fewer photos.");
+      throw new FriendlyAIError("timeout");
     }
     if (error instanceof Anthropic.APIError) {
       const msg = String(error.message).toLowerCase();
       if (error.status === 400 && msg.includes("credit")) {
-        throw new FriendlyAIError("The Anthropic account is out of credit. Add credit in the Anthropic Console.");
+        throw new FriendlyAIError("noCredit");
       }
-      throw new FriendlyAIError(`The AI failed (error ${error.status ?? "?"}). Try again.`);
+      throw new FriendlyAIError("apiError", String(error.status ?? "?"));
     }
-    throw new FriendlyAIError("Couldn't reach the AI. Check the internet connection and try again.");
+    throw new FriendlyAIError("unreachable");
   }
 
   if (response.stop_reason === "refusal") {
-    throw new FriendlyAIError("The AI couldn't make notes from these photos. Try different photos.");
+    throw new FriendlyAIError("refused");
   }
 
   const markdown = response.content
@@ -138,7 +147,7 @@ export async function boardToNotes(input: BoardToNotesInput): Promise<BoardToNot
     .map((b) => b.text)
     .join("\n")
     .trim();
-  if (!markdown) throw new FriendlyAIError("The AI returned an empty note. Try again.");
+  if (!markdown) throw new FriendlyAIError("empty");
 
   return { markdown, title: parseTitle(markdown) };
 }

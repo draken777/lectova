@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { MAX_INPUT_BYTES, MAX_PHOTOS, PhotoReadError, compressImage } from "@/lib/image";
 import { errorText } from "@/components/ui";
+import { useT } from "@/components/I18nProvider";
 
 export type PickedPhoto = {
   id: string;
@@ -23,6 +24,7 @@ function localId() {
 
 /** Take photos with the camera or pick from the gallery (1–5), compressed, with previews. */
 export default function PhotoPicker({ photos, onChange }: Props) {
+  const t = useT();
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -33,17 +35,17 @@ export default function PhotoPicker({ photos, onChange }: Props) {
     setError(null);
     const room = MAX_PHOTOS - photos.length;
     const files = Array.from(list).slice(0, room);
-    if (list.length > room) setError(`You can add up to ${MAX_PHOTOS} photos per note.`);
+    if (list.length > room) setError(t.snap.tooMany(MAX_PHOTOS));
 
     setBusy(true);
     const added: PickedPhoto[] = [];
     for (const file of files) {
       if (file.type && !file.type.startsWith("image/")) {
-        setError("That file isn't a photo.");
+        setError(t.snap.notPhoto);
         continue;
       }
       if (file.size > MAX_INPUT_BYTES) {
-        setError("One photo is bigger than 30 MB, so it was skipped.");
+        setError(t.snap.tooBig);
         continue;
       }
       try {
@@ -58,8 +60,8 @@ export default function PhotoPicker({ photos, onChange }: Props) {
         console.error("[photo] failed", file.name, file.type, file.size, err);
         setError(
           err instanceof PhotoReadError
-            ? err.message
-            : `Couldn't read one of the photos. Try taking it again. (${file.type || "unknown type"}, ${Math.round(file.size / 1024)} KB: ${err instanceof Error ? err.message : String(err)})`,
+            ? t.snap[err.code]
+            : `${t.snap.readError} (${file.type || "?"}, ${Math.round(file.size / 1024)} KB: ${err instanceof Error ? err.message : String(err)})`,
         );
       }
     }
@@ -106,11 +108,11 @@ export default function PhotoPicker({ photos, onChange }: Props) {
           {photos.map((p, i) => (
             <div key={p.id} className="relative aspect-square overflow-hidden rounded-2xl bg-black/[0.07] shadow-card ring-1 ring-black/5">
               {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
-              <img src={p.url} alt={`Photo ${i + 1}`} className="h-full w-full object-cover" />
+              <img src={p.url} alt={t.snap.photo(i + 1)} className="h-full w-full object-cover" />
               <button
                 type="button"
                 onClick={() => remove(p.id)}
-                aria-label={`Remove photo ${i + 1}`}
+                aria-label={t.snap.removePhoto(i + 1)}
                 className="absolute top-1.5 right-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur"
               >
                 ×
@@ -144,9 +146,9 @@ export default function PhotoPicker({ photos, onChange }: Props) {
             <circle cx="12" cy="12.5" r="3.4" stroke="currentColor" strokeWidth="1.8" />
           </svg>
         </span>
-        {busy ? "Preparing photo…" : photos.length === 0 ? "Take a photo of the board" : "Take another photo"}
+        {busy ? t.snap.preparing : photos.length === 0 ? t.snap.takePhoto : t.snap.takeAnother}
         {photos.length === 0 && !busy && (
-          <span className="text-sm font-normal text-white/70">Up to {MAX_PHOTOS} photos per note</span>
+          <span className="text-sm font-normal text-white/70">{t.snap.upTo(MAX_PHOTOS)}</span>
         )}
       </button>
       <button
@@ -160,11 +162,11 @@ export default function PhotoPicker({ photos, onChange }: Props) {
           <circle cx="9" cy="10" r="1.6" fill="currentColor" />
           <path d="m4 17 5-4.5 4 3.5 2.5-2 4.5 3.5" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
         </svg>
-        Choose from gallery
+        {t.snap.gallery}
       </button>
       {photos.length > 0 && (
         <p className="text-center text-xs text-muted">
-          {photos.length}/{MAX_PHOTOS} photos
+          {t.snap.count(photos.length, MAX_PHOTOS)}
         </p>
       )}
       {error && <p className={errorText}>{error}</p>}

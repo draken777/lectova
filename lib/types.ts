@@ -23,5 +23,8 @@ export const CLASS_COLORS = [
   "#6366f1", "#ec4899", "#f59e0b", "#10b981", "#0ea5e9", "#ef4444", "#8b5cf6", "#64748b",
 ] as const;
 
-/** Where notes go when the student hasn't picked (or created) a class. Created on first use. */
-export const GENERAL_CLASS = { name: "General", emoji: "📘", color: "#64748b" } as const;
+/** Where notes go when the student hasn't picked (or created) a class. Created on first use,
+ *  named in the UI language (General / Ümumi / Общее). */
+export const GENERAL_CLASS = { emoji: "📘", color: "#64748b" } as const;
+export const GENERAL_NAMES = ["General", "Ümumi", "Общее"];
+export const isGeneralClass = (c: { name: string }) => GENERAL_NAMES.includes(c.name);

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { CLASS_COLORS, CLASS_EMOJIS, type ClassRow } from "@/lib/types";
 import { errorText, inputClass, secondaryButton } from "@/components/ui";
+import { useT } from "@/components/I18nProvider";
 
 type Props = {
   /** Tells the parent how many classes exist (onboarding needs at least one). */
@@ -12,6 +13,7 @@ type Props = {
 
 /** Add and remove classes: name, emoji, color. */
 export default function ClassesEditor({ onChange }: Props) {
+  const t = useT();
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [name, setName] = useState("");
   const [emoji, setEmoji] = useState<string>(CLASS_EMOJIS[0]);
@@ -33,7 +35,7 @@ export default function ClassesEditor({ onChange }: Props) {
         .from("classes")
         .select("id, name, color, emoji")
         .order("created_at");
-      if (error) setError("Couldn't load your classes. Refresh the page.");
+      if (error) setError(t.classes.loadError);
       const rows = (data ?? []) as ClassRow[];
       setClasses(rows);
       onChange?.(rows);
@@ -46,14 +48,14 @@ export default function ClassesEditor({ onChange }: Props) {
   async function addClass(e: React.FormEvent) {
     e.preventDefault();
     const trimmed = name.trim();
-    if (!trimmed) return setError("Type the class name, e.g. PP1.");
+    if (!trimmed) return setError(t.classes.typeName);
     setBusy(true);
     setError(null);
     const supabase = createClient();
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) {
       setBusy(false);
-      return setError("You're logged out. Please log in again.");
+      return setError(t.common.loggedOut);
     }
     const { data, error } = await supabase
       .from("classes")
@@ -61,7 +63,7 @@ export default function ClassesEditor({ onChange }: Props) {
       .select("id, name, color, emoji")
       .single();
     setBusy(false);
-    if (error || !data) return setError("Couldn't add the class. Try again.");
+    if (error || !data) return setError(t.classes.addError);
     update([...classes, data as ClassRow]);
     setName("");
     // pick the next color so classes look different by default
@@ -74,11 +76,11 @@ export default function ClassesEditor({ onChange }: Props) {
     setError(null);
     const supabase = createClient();
     const { error } = await supabase.from("classes").delete().eq("id", id);
-    if (error) return setError("Couldn't delete the class. Try again.");
+    if (error) return setError(t.classes.deleteError);
     update(classes.filter((c) => c.id !== id));
   }
 
-  if (loading) return <p className="text-muted/70">Loading…</p>;
+  if (loading) return <p className="text-muted/70">{t.common.loading}</p>;
 
   return (
     <div className="flex flex-col gap-4">
@@ -101,7 +103,7 @@ export default function ClassesEditor({ onChange }: Props) {
                 onClick={() => removeClass(c.id)}
                 className="rounded-full px-3 py-1.5 text-sm font-semibold text-red-600 active:bg-red-50"
               >
-                {confirmDelete === c.id ? "Tap again to delete" : "Delete"}
+                {confirmDelete === c.id ? t.classes.tapAgain : t.common.delete}
               </button>
             </li>
           ))}
@@ -112,11 +114,11 @@ export default function ClassesEditor({ onChange }: Props) {
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Class name, e.g. Linear Algebra"
+          placeholder={t.classes.placeholder}
           maxLength={40}
           className={inputClass}
         />
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Emoji">
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t.classes.emoji}>
           {CLASS_EMOJIS.map((em) => (
             <button
               key={em}
@@ -129,13 +131,13 @@ export default function ClassesEditor({ onChange }: Props) {
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Color">
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t.classes.color}>
           {CLASS_COLORS.map((col) => (
             <button
               key={col}
               type="button"
               onClick={() => setColor(col)}
-              aria-label={`Color ${col}`}
+              aria-label={`${t.classes.color} ${col}`}
               aria-pressed={color === col}
               className={`h-8 w-8 rounded-full ${color === col ? "ring-2 ring-ink ring-offset-2" : ""}`}
               style={{ backgroundColor: col }}
@@ -143,7 +145,7 @@ export default function ClassesEditor({ onChange }: Props) {
           ))}
         </div>
         <button type="submit" disabled={busy} className={secondaryButton}>
-          {busy ? "Adding…" : "+ Add class"}
+          {busy ? t.common.adding : t.classes.add}
         </button>
       </form>
       {error && <p className={errorText}>{error}</p>}

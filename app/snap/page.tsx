@@ -7,16 +7,18 @@ import { createClient } from "@/lib/supabase/server";
 import type { AutosortSlot } from "@/lib/autosort";
 import type { ClassRow } from "@/lib/types";
 import { toNoteLanguage } from "@/lib/language";
+import { getT } from "@/lib/i18n/server";
 
 // The title shows instantly; classes + schedule stream in.
-export default function SnapPage({ searchParams }: PageProps<"/snap">) {
+export default async function SnapPage({ searchParams }: PageProps<"/snap">) {
+  const t = await getT();
   return (
-    <PageShell title="Snap the board" backHref="/library">
+    <PageShell title={t.snap.title} backHref="/library" backLabel={t.common.back}>
       <Suspense fallback={<Skeleton rows={2} tall />}>
         <SnapLoader searchParams={searchParams} />
       </Suspense>
       <Link href="/settings" className="text-center text-xs text-muted/70">
-        Wrong class or week? Check your schedule in Settings
+        {t.snap.wrongClass}
       </Link>
     </PageShell>
   );
@@ -34,7 +36,7 @@ async function SnapLoader({ searchParams }: { searchParams: PageProps<"/snap">["
   if (classesRes.error || slotsRes.error) {
     return (
       <p className="rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-700">
-        Couldn&apos;t load your classes. Check your internet and refresh.
+        {(await getT()).snap.loadError}
       </p>
     );
   }

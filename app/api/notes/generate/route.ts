@@ -3,6 +3,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { toNoteLanguage } from "@/lib/language";
+import { getT } from "@/lib/i18n/server";
 import { boardToNotes, FriendlyAIError, isAIConfigured, type BoardImage } from "@/lib/ai/boardToNotes";
 
 export const maxDuration = 60;
@@ -12,11 +13,12 @@ export async function POST(request: NextRequest) {
   const noteId = typeof body?.noteId === "string" ? body.noteId : null;
   if (!noteId) return NextResponse.json({ error: "noteId is required" }, { status: 400 });
 
+  const e = (await getT()).errors;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return NextResponse.json({ error: "Please log in again." }, { status: 401 });
+  if (!user) return NextResponse.json({ error: e.loginAgain }, { status: 401 });
 
   // Row-level security means this only finds the note if this user owns it.
   const { data: note } = await supabase
@@ -24,7 +26,7 @@ export async function POST(request: NextRequest) {
     .select("*, classes(name), note_photos(storage_path, position)")
     .eq("id", noteId)
     .maybeSingle();
-  if (!note) return NextResponse.json({ error: "Note not found." }, { status: 404 });
+  if (!note) return NextResponse.json({ error: e.notFound }, { status: 404 });
 
   await supabase.from("notes").update({ status: "processing", error: null }).eq("id", noteId);
 
@@ -34,20 +36,17 @@ export async function POST(request: NextRequest) {
   };
 
   if (!isAIConfigured()) {
-    return fail(
-      "AI isn't set up yet: add ANTHROPIC_API_KEY to .env.local (or Vercel) and restart the app.",
-      503,
-    );
+    return fail(e.notConfigured, 503);
   }
 
   const photos = [...(note.note_photos ?? [])].sort((a, b) => a.position - b.position);
-  if (photos.length === 0) return fail("This note has no photos. Delete it and snap again.", 400);
+  if (photos.length === 0) return fail(e.noPhotos, 400);
 
   // Download photos (storage policies only allow the owner's own folder).
   const images: BoardImage[] = [];
   for (const p of photos) {
     const { data: file, error } = await supabase.storage.from("board-photos").download(p.storage_path);
-    if (error || !file) return fail("Couldn't read the uploaded photos. Try again.");
+    if (error || !file) return fail(e.readPhotos);
     images.push({
       data: Buffer.from(await file.arrayBuffer()).toString("base64"),
       mediaType: "image/jpeg",
@@ -74,12 +73,16 @@ export async function POST(request: NextRequest) {
         error: null,
       })
       .eq("id", noteId);
-    if (error) return fail("Notes were made but couldn't be saved. Try again.");
+    if (error) return fail(e.notSaved);
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("[notes/generate]", error);
     const message =
-      error instanceof FriendlyAIError ? error.message : "Something went wrong making your notes. Try again.";
+      error instanceof FriendlyAIError
+        ? error.code === "apiError"
+          ? e.apiError(error.status)
+          : e[error.code]
+        : e.generic;
     return fail(message);
   }
 }

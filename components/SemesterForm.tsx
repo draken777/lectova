@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { errorText, inputClass, primaryButton } from "@/components/ui";
+import { useT } from "@/components/I18nProvider";
 
 type Props = {
   /** Called after a successful save (onboarding moves to the next step). */
@@ -11,7 +12,8 @@ type Props = {
 };
 
 /** Semester start date. Also saves the phone's timezone, used by auto-sort. */
-export default function SemesterForm({ onSaved, saveLabel = "Save" }: Props) {
+export default function SemesterForm({ onSaved, saveLabel }: Props) {
+  const t = useT();
   const [date, setDate] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -22,16 +24,17 @@ export default function SemesterForm({ onSaved, saveLabel = "Save" }: Props) {
     async function load() {
       const supabase = createClient();
       const { data, error } = await supabase.from("profiles").select("semester_start").maybeSingle();
-      if (error) setError("Couldn't load your semester. Pull down to refresh.");
+      if (error) setError(t.semester.loadError);
       setDate(data?.semester_start ?? "");
       setLoading(false);
     }
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount
   }, []);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!date) return setError("Pick the date your semester started.");
+    if (!date) return setError(t.semester.pick);
     setSaving(true);
     setError(null);
     setSaved(false);
@@ -39,24 +42,24 @@ export default function SemesterForm({ onSaved, saveLabel = "Save" }: Props) {
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) {
       setSaving(false);
-      return setError("You're logged out. Please log in again.");
+      return setError(t.common.loggedOut);
     }
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Baku";
     const { error } = await supabase
       .from("profiles")
       .upsert({ id: auth.user.id, semester_start: date, timezone });
     setSaving(false);
-    if (error) return setError("Couldn't save. Check your internet and try again.");
+    if (error) return setError(t.semester.saveError);
     setSaved(true);
     onSaved?.();
   }
 
-  if (loading) return <p className="text-muted/70">Loading…</p>;
+  if (loading) return <p className="text-muted/70">{t.common.loading}</p>;
 
   return (
     <form onSubmit={save} className="flex flex-col gap-3">
       <label className="flex flex-col gap-1 text-sm font-medium">
-        First day of the semester (week 1)
+        {t.semester.label}
         <input
           type="date"
           value={date}
@@ -65,11 +68,11 @@ export default function SemesterForm({ onSaved, saveLabel = "Save" }: Props) {
           required
         />
       </label>
-      <p className="text-xs text-muted">We use this to file each note under the right week.</p>
+      <p className="text-xs text-muted">{t.semester.help}</p>
       {error && <p className={errorText}>{error}</p>}
-      {saved && !onSaved && <p className="text-sm text-green-700">Saved ✓</p>}
+      {saved && !onSaved && <p className="text-sm text-green-700">{t.common.saved}</p>}
       <button type="submit" disabled={saving} className={primaryButton}>
-        {saving ? "Saving…" : saveLabel}
+        {saving ? t.common.saving : saveLabel ?? t.common.save}
       </button>
     </form>
   );

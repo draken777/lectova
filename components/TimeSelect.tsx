@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/components/I18nProvider";
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
 const MINUTES = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, "0"));
@@ -16,6 +17,7 @@ type Props = {
  * in two aligned scroll columns (minutes in 5-minute steps).
  */
 export default function TimeSelect({ value, onChange, label }: Props) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [h, m] = value.split(":");
@@ -37,7 +39,7 @@ export default function TimeSelect({ value, onChange, label }: Props) {
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        aria-label={`${label} time`}
+        aria-label={label}
         aria-expanded={open}
         className={`h-12 rounded-xl border bg-white px-4 text-center text-base font-semibold tabular-nums transition ${open ? "border-brand-500 ring-4 ring-brand-100" : "border-black/10"}`}
       >
@@ -51,13 +53,13 @@ export default function TimeSelect({ value, onChange, label }: Props) {
               items={HOURS}
               selected={h}
               onPick={(hh) => onChange(`${hh}:${minute}`)}
-              ariaLabel={`${label} hour`}
+              ariaLabel={`${label}: ${t.schedule.hour}`}
             />
             <Column
               items={MINUTES}
               selected={minute}
               onPick={(mm) => onChange(`${h}:${mm}`)}
-              ariaLabel={`${label} minute`}
+              ariaLabel={`${label}: ${t.schedule.minute}`}
             />
           </div>
           <button
@@ -65,7 +67,7 @@ export default function TimeSelect({ value, onChange, label }: Props) {
             onClick={() => setOpen(false)}
             className="mt-2 h-10 w-full rounded-xl bg-brand-600 text-sm font-semibold text-white active:scale-[0.98]"
           >
-            Done
+            {t.common.done}
           </button>
         </div>
       )}

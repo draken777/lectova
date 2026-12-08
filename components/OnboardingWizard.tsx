@@ -6,16 +6,18 @@ import SemesterForm from "@/components/SemesterForm";
 import ClassesEditor from "@/components/ClassesEditor";
 import ScheduleGrid from "@/components/ScheduleGrid";
 import { card, primaryButton, secondaryButton } from "@/components/ui";
+import { useT } from "@/components/I18nProvider";
 
-const STEPS = [
-  { title: "When did your semester start?", hint: "Step 1 of 3 · optional" },
-  { title: "Add your classes", hint: "Step 2 of 3 · optional" },
-  { title: "When are your classes?", hint: "Step 3 of 3 · optional, lets Lectova sort photos automatically" },
-];
 
 /** 3 short screens: semester start → classes → weekly times. */
 export default function OnboardingWizard() {
   const router = useRouter();
+  const t = useT();
+  const STEPS = [
+    { title: t.onboarding.step1, hint: t.onboarding.step1Hint },
+    { title: t.onboarding.step2, hint: t.onboarding.step2Hint },
+    { title: t.onboarding.step3, hint: t.onboarding.step3Hint },
+  ];
   const [step, setStep] = useState(0);
   const [classCount, setClassCount] = useState(0);
 
@@ -36,7 +38,7 @@ export default function OnboardingWizard() {
           ))}
         </div>
         <button type="button" onClick={finish} className="text-sm font-semibold text-brand-600">
-          Skip all
+          {t.onboarding.skipAll}
         </button>
       </div>
       <div>
@@ -46,7 +48,7 @@ export default function OnboardingWizard() {
 
       {step === 0 && (
         <div className={`${card} p-4`}>
-          <SemesterForm saveLabel="Next" onSaved={() => setStep(1)} />
+          <SemesterForm saveLabel={t.common.next} onSaved={() => setStep(1)} />
         </div>
       )}
 
@@ -55,7 +57,7 @@ export default function OnboardingWizard() {
           <ClassesEditor onChange={(c) => setClassCount(c.length)} />
           <div className="flex gap-2">
             <button type="button" onClick={() => setStep(0)} className={`${secondaryButton} flex-1`}>
-              Back
+              {t.common.back}
             </button>
             <button
               type="button"
@@ -63,7 +65,7 @@ export default function OnboardingWizard() {
               disabled={classCount === 0}
               className={`${primaryButton} flex-[2]`}
             >
-              {classCount === 0 ? "Add a class, or skip" : "Next"}
+              {classCount === 0 ? t.onboarding.addOrSkip : t.common.next}
             </button>
           </div>
         </>
@@ -74,19 +76,19 @@ export default function OnboardingWizard() {
           <ScheduleGrid />
           <div className="flex gap-2">
             <button type="button" onClick={() => setStep(1)} className={`${secondaryButton} flex-1`}>
-              Back
+              {t.common.back}
             </button>
             <button type="button" onClick={finish} className={`${primaryButton} flex-[2]`}>
-              Finish
+              {t.onboarding.finish}
             </button>
           </div>
         </>
       )}
 
       <button type="button" onClick={skipThis} className={skipButton}>
-        Skip this step
+        {t.onboarding.skipStep}
       </button>
-      <p className="-mt-3 text-center text-xs text-muted">You can fill this in later in Settings.</p>
+      <p className="-mt-3 text-center text-xs text-muted">{t.onboarding.later}</p>
     </div>
   );
 }

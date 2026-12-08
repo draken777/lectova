@@ -6,9 +6,11 @@ import SnapButton from "@/components/SnapButton";
 import Skeleton from "@/components/Skeleton";
 import Logo from "@/components/Logo";
 import { TopBar } from "@/components/PageShell";
+import { getT } from "@/lib/i18n/server";
 
 // Home. The header and camera button show instantly; your classes stream in.
-export default function LibraryPage() {
+export default async function LibraryPage() {
+  const t = await getT();
   return (
     <>
       <TopBar
@@ -16,7 +18,7 @@ export default function LibraryPage() {
         action={
           <Link
             href="/settings"
-            aria-label="Settings"
+            aria-label={t.home.settings}
             className="flex h-10 w-10 items-center justify-center rounded-full text-muted active:bg-black/5"
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -32,19 +34,20 @@ export default function LibraryPage() {
       />
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-2 pb-32">
         <div>
-          <p className="text-sm text-muted">Your semester</p>
-          <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">Classes</h1>
+          <p className="text-sm text-muted">{t.home.yourSemester}</p>
+          <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">{t.home.classes}</h1>
         </div>
         <Suspense fallback={<Skeleton rows={4} tall grid />}>
           <ClassGrid />
         </Suspense>
       </main>
-      <SnapButton />
+      <SnapButton label={t.home.snap} />
     </>
   );
 }
 
 async function ClassGrid() {
+  const t = await getT();
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("classes")
@@ -54,7 +57,7 @@ async function ClassGrid() {
   if (error) {
     return (
       <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
-        Couldn&apos;t load your classes. Check your internet and refresh.
+        {t.home.loadError}
       </p>
     );
   }
@@ -63,13 +66,10 @@ async function ClassGrid() {
     return (
       <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-white/70 px-6 py-10 text-center">
         <span className="text-4xl">📚</span>
-        <p className="text-lg font-semibold text-ink">No classes yet</p>
-        <p className="text-sm text-muted">
-          Just tap <b>Snap the board</b> in your next lecture. Notes go into &quot;General&quot; until you add your
-          classes.
-        </p>
+        <p className="text-lg font-semibold text-ink">{t.home.noClasses}</p>
+        <p className="text-sm text-muted">{t.home.noClassesText}</p>
         <Link href="/settings" className="mt-1 text-sm font-semibold text-brand-600">
-          Add your classes →
+          {t.home.addClasses}
         </Link>
       </div>
     );
@@ -97,7 +97,7 @@ async function ClassGrid() {
                 <span>
                   <span className="line-clamp-2 block text-[17px] leading-snug font-semibold">{c.name}</span>
                   <span className="text-xs font-medium text-white/80">
-                    {count} {count === 1 ? "note" : "notes"}
+                    {t.common.notesCount(count)}
                   </span>
                 </span>
               </Link>
@@ -108,10 +108,7 @@ async function ClassGrid() {
       {total === 0 && (
         <div className="flex items-start gap-3 rounded-2xl border border-dashed border-brand-200 bg-brand-50/60 p-4">
           <span className="text-2xl">💡</span>
-          <p className="text-sm text-ink/80">
-            In your next lecture, tap <b>Snap the board</b>. Lectova files the notes under the right class and week
-            for you.
-          </p>
+          <p className="text-sm text-ink/80">{t.home.tip}</p>
         </div>
       )}
     </>

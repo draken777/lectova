@@ -2,9 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { WEEKDAYS, type ClassRow, type SlotRow } from "@/lib/types";
+import type { ClassRow, SlotRow } from "@/lib/types";
 import { errorText, inputClass } from "@/components/ui";
 import TimeSelect from "@/components/TimeSelect";
+import { useT } from "@/components/I18nProvider";
 
 const hhmm = (t: string) => t.slice(0, 5);
 
@@ -19,6 +20,7 @@ export function addMinutes(time: string, minutes: number) {
 
 /** Weekly time slots for each class, e.g. PP1 · Mon 10:00–11:50. */
 export default function ScheduleGrid() {
+  const t = useT();
   const [classes, setClasses] = useState<ClassRow[]>([]);
   const [slots, setSlots] = useState<SlotRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -35,24 +37,25 @@ export default function ScheduleGrid() {
           .order("weekday")
           .order("start_time"),
       ]);
-      if (c.error || s.error) setError("Couldn't load your schedule. Refresh the page.");
+      if (c.error || s.error) setError(t.schedule.loadError);
       setClasses((c.data ?? []) as ClassRow[]);
       setSlots((s.data ?? []) as SlotRow[]);
       setLoading(false);
     }
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once on mount
   }, []);
 
   async function addSlot(classId: string, weekday: number, start: string, end: string) {
     setError(null);
     if (!start || !end || end <= start) {
-      setError("End time must be after start time.");
+      setError(t.schedule.endAfterStart);
       return false;
     }
     const supabase = createClient();
     const { data: auth } = await supabase.auth.getUser();
     if (!auth.user) {
-      setError("You're logged out. Please log in again.");
+      setError(t.common.loggedOut);
       return false;
     }
     const { data, error } = await supabase
@@ -61,7 +64,7 @@ export default function ScheduleGrid() {
       .select("id, class_id, weekday, start_time, end_time")
       .single();
     if (error || !data) {
-      setError("Couldn't save the time. Try again.");
+      setError(t.schedule.saveError);
       return false;
     }
     setSlots((prev) =>
@@ -76,12 +79,12 @@ export default function ScheduleGrid() {
     setError(null);
     const supabase = createClient();
     const { error } = await supabase.from("class_slots").delete().eq("id", id);
-    if (error) return setError("Couldn't remove the time. Try again.");
+    if (error) return setError(t.schedule.removeError);
     setSlots((prev) => prev.filter((s) => s.id !== id));
   }
 
-  if (loading) return <p className="text-muted/70">Loading…</p>;
-  if (classes.length === 0) return <p className="text-muted">Add a class first.</p>;
+  if (loading) return <p className="text-muted/70">{t.common.loading}</p>;
+  if (classes.length === 0) return <p className="text-muted">{t.schedule.addClassFirst}</p>;
 
   return (
     <div className="flex flex-col gap-4">
@@ -100,10 +103,10 @@ export default function ScheduleGrid() {
             .map((s) => (
               <div key={s.id} className="flex items-center justify-between rounded-lg bg-paper px-3 py-2 text-sm">
                 <span>
-                  {WEEKDAYS[s.weekday - 1]} · {hhmm(s.start_time)}–{hhmm(s.end_time)}
+                  {t.common.weekdays[s.weekday - 1]} · {hhmm(s.start_time)}–{hhmm(s.end_time)}
                 </span>
                 <button type="button" onClick={() => removeSlot(s.id)} className="text-red-600">
-                  Remove
+                  {t.common.remove}
                 </button>
               </div>
             ))}
@@ -119,6 +122,7 @@ function AddSlotRow({
 }: {
   onAdd: (weekday: number, start: string, end: string) => Promise<boolean>;
 }) {
+  const t = useT();
   const [weekday, setWeekday] = useState(1);
   const [start, setStart] = useState("10:00");
   const [end, setEnd] = useState(addMinutes("10:00", DEFAULT_LECTURE_MINUTES));
@@ -136,30 +140,30 @@ function AddSlotRow({
         value={weekday}
         onChange={(e) => setWeekday(Number(e.target.value))}
         className={`${inputClass} col-span-2 min-w-0`}
-        aria-label="Day"
+        aria-label={t.schedule.day}
       >
-        {WEEKDAYS.map((d, i) => (
-          <option key={d} value={i + 1}>
+        {t.common.weekdays.map((d, i) => (
+          <option key={i} value={i + 1}>
             {d}
           </option>
         ))}
       </select>
       <TimeSelect
-        label="Start"
+        label={t.schedule.start}
         value={start}
         onChange={(v) => {
           setStart(v);
           setEnd(addMinutes(v, DEFAULT_LECTURE_MINUTES));
         }}
       />
-      <TimeSelect label="End" value={end} onChange={setEnd} />
+      <TimeSelect label={t.schedule.end} value={end} onChange={setEnd} />
       <button
         type="button"
         onClick={submit}
         disabled={busy}
         className="col-span-2 h-11 rounded-xl bg-brand-50 font-semibold text-brand-700 transition active:scale-[0.98] disabled:opacity-60"
       >
-        {busy ? "Adding…" : "+ Add time"}
+        {busy ? t.common.adding : t.schedule.add}
       </button>
     </div>
   );

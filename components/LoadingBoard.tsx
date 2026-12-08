@@ -1,5 +1,10 @@
+"use client";
+
+import { useT } from "@/components/I18nProvider";
+
 /** Shown while the AI reads the board photos. */
 export default function LoadingBoard() {
+  const t = useT();
   return (
     <div className="flex flex-col items-center gap-4 rounded-2xl border border-black/5 bg-white px-6 py-10 text-center shadow-card">
       <div className="relative h-20 w-32 rounded-xl bg-board shadow-inner ring-4 ring-[#c9a46a]">
@@ -9,8 +14,8 @@ export default function LoadingBoard() {
         <div className="absolute -bottom-2 right-4 h-1.5 w-6 rounded-full bg-white shadow" />
       </div>
       <div className="flex flex-col gap-1">
-        <p className="text-lg font-semibold text-ink">Reading the board…</p>
-        <p className="text-sm text-muted">This usually takes 10–30 seconds. You can leave this page.</p>
+        <p className="text-lg font-semibold text-ink">{t.note.readingTitle}</p>
+        <p className="text-sm text-muted">{t.note.readingText}</p>
       </div>
     </div>
   );

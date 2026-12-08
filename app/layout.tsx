@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
+import I18nProvider from "@/components/I18nProvider";
+import { getLocale } from "@/lib/i18n/server";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext", "cyrillic"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin", "latin-ext", "cyrillic"] });
 
 export const metadata: Metadata = {
   title: "Lectova",
@@ -19,7 +22,16 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col bg-paper text-ink">{children}</body>
+      <body className="flex min-h-full flex-col bg-paper text-ink">
+        <Suspense fallback={null}>
+          <WithLocale>{children}</WithLocale>
+        </Suspense>
+      </body>
     </html>
   );
+}
+
+/** Reads the UI language (cookie / browser) and shares it with client components. */
+async function WithLocale({ children }: { children: React.ReactNode }) {
+  return <I18nProvider locale={await getLocale()}>{children}</I18nProvider>;
 }

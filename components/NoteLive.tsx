@@ -6,6 +6,7 @@ import LoadingBoard from "@/components/LoadingBoard";
 import NoteView from "@/components/NoteView";
 import NoteActions, { type NoteMeta } from "@/components/NoteActions";
 import type { ClassRow } from "@/lib/types";
+import { useT } from "@/components/I18nProvider";
 import { errorText, primaryButton, secondaryButton } from "@/components/ui";
 
 export type NoteState = {
@@ -22,6 +23,7 @@ const STUCK_AFTER_MS = 2 * 60 * 1000; // a processing note older than this proba
 type Props = { noteId: string; initial: NoteState; meta: NoteMeta; classes: ClassRow[] };
 
 export default function NoteLive({ noteId, initial, meta, classes }: Props) {
+  const t = useT();
   const [note, setNote] = useState<NoteState>(initial);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
@@ -57,14 +59,14 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
       });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
-        setNote((n) => ({ ...n, status: "failed", error: body.error ?? "AI failed. Try again." }));
+        setNote((n) => ({ ...n, status: "failed", error: body.error ?? t.note.aiFailed }));
       }
     } catch {
-      setNote((n) => ({ ...n, status: "failed", error: "No internet connection. Try again." }));
+      setNote((n) => ({ ...n, status: "failed", error: t.common.noInternet }));
     } finally {
       setRetrying(false);
     }
-  }, [noteId]);
+  }, [noteId, t]);
 
   const stuck =
     note.status === "processing" &&
@@ -77,12 +79,12 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
   if (note.status === "failed" || stuck || !note.content_md) {
     return (
       <div className="flex flex-col gap-3 rounded-2xl border border-red-100 bg-red-50 p-5">
-        <p className="font-semibold text-red-800">Couldn&apos;t make notes from these photos.</p>
+        <p className="font-semibold text-red-800">{t.note.failedTitle}</p>
         <p className="text-sm text-red-700">
-          {stuck ? "This is taking too long. Something went wrong." : note.error ?? "Something went wrong."}
+          {stuck ? t.note.stuck : note.error ?? t.note.somethingWrong}
         </p>
         <button type="button" onClick={generate} disabled={retrying} className={primaryButton}>
-          {retrying ? "Trying again…" : "Try again"}
+          {retrying ? t.note.tryingAgain : t.note.tryAgain}
         </button>
       </div>
     );
@@ -93,7 +95,7 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
     setSaveError(null);
     const { error } = await createClient().from("notes").update({ content_md: draft }).eq("id", noteId);
     setSaving(false);
-    if (error) return setSaveError("Couldn't save your changes. Check your internet and try again.");
+    if (error) return setSaveError(t.note.saveError);
     setNote((n) => ({ ...n, content_md: draft }));
     setEditing(false);
   }
@@ -102,7 +104,7 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
     return (
       <div className="flex flex-col gap-3">
         <p className="text-xs text-muted">
-          Edit the text below. Formulas use $…$ (inline) or $$…$$ (own line).
+          {t.note.editHelp}
         </p>
         <textarea
           value={draft}
@@ -112,10 +114,10 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
         {saveError && <p className={errorText}>{saveError}</p>}
         <div className="sticky bottom-3 flex gap-2">
           <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setEditing(false)}>
-            Cancel
+            {t.common.cancel}
           </button>
           <button type="button" className={`${primaryButton} flex-1`} onClick={saveEdit} disabled={saving}>
-            {saving ? "Saving…" : "Save"}
+            {saving ? t.common.saving : t.common.save}
           </button>
         </div>
       </div>

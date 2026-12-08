@@ -1,27 +1,33 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import { primaryButton, secondaryButton } from "@/components/ui";
+import LocaleSwitcher from "@/components/LocaleSwitcher";
+import { getT } from "@/lib/i18n/server";
 
-const STEPS = [
-  { icon: "📸", title: "Snap the board", text: "Take 1–5 photos during the lecture." },
-  { icon: "✨", title: "Get clean notes", text: "Formulas, code and diagrams, written out properly." },
-  { icon: "🗂️", title: "Filed for you", text: "Sorted by class and week, ready for exams." },
-];
 
 // Landing page. Polished further on Day 3.
-export default function LandingPage() {
+export default async function LandingPage() {
+  const t = (await getT()).landing;
+  const STEPS = [
+    { icon: "📸", title: t.step1Title, text: t.step1Text },
+    { icon: "✨", title: t.step2Title, text: t.step2Text },
+    { icon: "🗂️", title: t.step3Title, text: t.step3Text },
+  ];
   return (
     <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-8 px-5 pt-6 pb-10">
-      <Logo />
+      <div className="flex items-center justify-between">
+        <Logo />
+        <LocaleSwitcher compact />
+      </div>
 
       <section className="flex flex-col gap-4">
         <h1 className="text-[2.25rem] leading-[1.1] font-extrabold tracking-tight text-ink">
-          Snap the whiteboard.
+          {t.titleA}
           <br />
-          <span className="text-brand-600">Get exam-ready notes.</span>
+          <span className="text-brand-600">{t.titleB}</span>
         </h1>
         <p className="text-[17px] text-muted">
-          Lectova turns your lecture photos into clean notes and files them by class and week.
+          {t.subtitle}
         </p>
       </section>
 
@@ -33,9 +39,9 @@ export default function LandingPage() {
           <div className="mt-3 h-1.5 w-2/3 rounded-full bg-white/25" />
         </div>
         <div className="-mt-6 ml-10 rounded-2xl border border-black/5 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold tracking-wider text-brand-600 uppercase">Physics 1 · Week 3</p>
-          <p className="mt-1 font-semibold text-ink">Newton&apos;s second law</p>
-          <p className="mt-1 text-sm text-muted">Force equals mass times acceleration…</p>
+          <p className="text-[11px] font-semibold tracking-wider text-brand-600 uppercase">{t.demoLabel}</p>
+          <p className="mt-1 font-semibold text-ink">{t.demoTitle}</p>
+          <p className="mt-1 text-sm text-muted">{t.demoText}</p>
         </div>
       </div>
 
@@ -55,17 +61,17 @@ export default function LandingPage() {
 
       <div className="mt-auto flex flex-col gap-3">
         <Link href="/signup" className={`${primaryButton} h-14 text-lg shadow-float`}>
-          Start free
+          {t.start}
         </Link>
         <Link href="/login" className={secondaryButton}>
-          Log in
+          {t.login}
         </Link>
       </div>
 
       <footer className="flex justify-center gap-4 text-xs text-muted">
-        <Link href="/privacy">Privacy Policy</Link>
+        <Link href="/privacy">{t.privacy}</Link>
         <span aria-hidden>·</span>
-        <Link href="/terms">Terms of Service</Link>
+        <Link href="/terms">{t.terms}</Link>
       </footer>
     </main>
   );

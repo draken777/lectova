@@ -8,6 +8,7 @@ import type { ClassRow } from "@/lib/types";
 import { card, errorText, inputClass, primaryButton, secondaryButton } from "@/components/ui";
 import LanguageToggle from "@/components/LanguageToggle";
 import { NOTE_LANGUAGES, type NoteLanguage } from "@/lib/language";
+import { useT } from "@/components/I18nProvider";
 
 export type NoteMeta = {
   id: string;
@@ -31,6 +32,7 @@ type Props = {
 /** Rename topic, move to another class/week, edit text, regenerate, delete. */
 export default function NoteActions({ note, classes, onEdit, onRegenerate, busy }: Props) {
   const router = useRouter();
+  const t = useT();
   const [mode, setMode] = useState<Mode>("menu");
   const [topic, setTopic] = useState(note.topic ?? "");
   const [classId, setClassId] = useState(note.classId);
@@ -45,7 +47,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
     const { error } = await createClient().from("notes").update(values).eq("id", note.id);
     setSaving(false);
     if (error) {
-      setError("Couldn't save. Check your internet and try again.");
+      setError(t.note.updateError);
       return false;
     }
     setMode("menu");
@@ -62,7 +64,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
   /** Opens the print dialog; "Save as PDF" there gives a clean PDF of just the note. */
   function downloadPdf() {
     const original = document.title;
-    document.title = note.topic ? `${note.topic} - Lectova` : "Lectova note"; // becomes the file name
+    document.title = note.topic ? `${note.topic} - Lectova` : t.note.pdfName; // becomes the file name
     window.addEventListener("afterprint", () => (document.title = original), { once: true });
     window.print();
   }
@@ -74,7 +76,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
     const { error } = await supabase.from("notes").delete().eq("id", note.id);
     if (error) {
       setSaving(false);
-      return setError("Couldn't delete the note. Try again.");
+      return setError(t.note.deleteError);
     }
     if (note.photoPaths.length) await supabase.storage.from("board-photos").remove(note.photoPaths);
     router.push(`/class/${note.classId}`);
@@ -89,22 +91,22 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
       {mode === "menu" && (
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
           <button type="button" className={chip} onClick={downloadPdf} disabled={busy}>
-            📄 Download PDF
+            {t.note.pdf}
           </button>
           <button type="button" className={chip} onClick={onEdit} disabled={busy}>
-            ✏️ Edit text
+            {t.note.edit}
           </button>
           <button type="button" className={chip} onClick={() => setMode("rename")} disabled={busy}>
-            🏷️ Rename
+            {t.note.rename}
           </button>
           <button type="button" className={chip} onClick={() => setMode("move")} disabled={busy}>
-            📁 Move
+            {t.note.move}
           </button>
           <button type="button" className={chip} onClick={() => setMode("language")} disabled={busy}>
-            🌐 Language
+            {t.note.language}
           </button>
           <button type="button" className={chip} onClick={onRegenerate} disabled={busy}>
-            ↻ Regenerate
+            {t.note.regenerate}
           </button>
           <button
             type="button"
@@ -112,7 +114,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
             onClick={() => setMode("delete")}
             disabled={busy}
           >
-            🗑️ Delete
+            {t.note.delete}
           </button>
         </div>
       )}
@@ -120,7 +122,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
       {mode === "rename" && (
         <div className={`${card} flex flex-col gap-3 p-4`}>
           <label className="text-sm font-medium" htmlFor="topic">
-            Topic
+            {t.note.topic}
           </label>
           <input
             id="topic"
@@ -132,7 +134,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
           />
           <div className="flex gap-2">
             <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setMode("menu")}>
-              Cancel
+              {t.common.cancel}
             </button>
             <button
               type="button"
@@ -140,7 +142,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
               disabled={saving}
               onClick={() => update({ topic: topic.trim() || null })}
             >
-              {saving ? "Saving…" : "Save"}
+              {saving ? t.common.saving : t.common.save}
             </button>
           </div>
         </div>
@@ -148,26 +150,26 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
 
       {mode === "move" && (
         <div className={`${card} flex flex-col gap-3 p-4`}>
-          <p className="text-sm font-medium">Move to</p>
+          <p className="text-sm font-medium">{t.note.moveTo}</p>
           <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-2">
-            <select aria-label="Class" value={classId} onChange={(e) => setClassId(e.target.value)} className={inputClass}>
+            <select aria-label={t.note.class} value={classId} onChange={(e) => setClassId(e.target.value)} className={inputClass}>
               {classes.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.emoji} {c.name}
                 </option>
               ))}
             </select>
-            <select aria-label="Week" value={week} onChange={(e) => setWeek(Number(e.target.value))} className={inputClass}>
+            <select aria-label={t.note.weekLabel} value={week} onChange={(e) => setWeek(Number(e.target.value))} className={inputClass}>
               {Array.from({ length: MAX_WEEK }, (_, i) => i + 1).map((w) => (
                 <option key={w} value={w}>
-                  Week {w}
+                  {t.common.week(w)}
                 </option>
               ))}
             </select>
           </div>
           <div className="flex gap-2">
             <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setMode("menu")}>
-              Cancel
+              {t.common.cancel}
             </button>
             <button
               type="button"
@@ -175,7 +177,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
               disabled={saving}
               onClick={() => update({ class_id: classId, week_number: week })}
             >
-              {saving ? "Moving…" : "Move"}
+              {saving ? t.note.moving : t.note.moveButton}
             </button>
           </div>
         </div>
@@ -183,15 +185,15 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
 
       {mode === "language" && (
         <div className={`${card} flex flex-col gap-3 p-4`}>
-          <p className="text-sm font-medium">Write this note in</p>
+          <p className="text-sm font-medium">{t.note.rewriteIn}</p>
           <LanguageToggle value={language} onChange={setLanguage} disabled={saving} />
-          <p className="text-xs text-muted">The AI reads the photos again and rewrites the note. Your text edits will be replaced.</p>
+          <p className="text-xs text-muted">{t.note.rewriteHelp}</p>
           <div className="flex gap-2">
             <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setMode("menu")}>
-              Cancel
+              {t.common.cancel}
             </button>
             <button type="button" className={`${primaryButton} flex-1`} disabled={saving} onClick={changeLanguage}>
-              {saving ? "Saving…" : `Rewrite in ${NOTE_LANGUAGES.find((l) => l.code === language)?.label}`}
+              {saving ? t.common.saving : t.note.rewriteButton(NOTE_LANGUAGES.find((l) => l.code === language)?.label ?? "")}
             </button>
           </div>
         </div>
@@ -199,11 +201,11 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
 
       {mode === "delete" && (
         <div className="flex flex-col gap-2 rounded-2xl border border-red-100 bg-red-50 p-4">
-          <p className="font-semibold text-red-800">Delete this note and its photos?</p>
-          <p className="text-sm text-red-700">This can&apos;t be undone.</p>
+          <p className="font-semibold text-red-800">{t.note.deleteTitle}</p>
+          <p className="text-sm text-red-700">{t.note.deleteText}</p>
           <div className="flex gap-2">
             <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setMode("menu")}>
-              Cancel
+              {t.common.cancel}
             </button>
             <button
               type="button"
@@ -211,7 +213,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
               disabled={saving}
               onClick={remove}
             >
-              {saving ? "Deleting…" : "Delete"}
+              {saving ? t.note.deleting : t.common.delete}
             </button>
           </div>
         </div>

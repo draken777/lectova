@@ -13,7 +13,7 @@ export default function LanguageToggle({
   disabled?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label="Note language" className="grid grid-cols-2 gap-1 rounded-xl bg-black/[0.05] p-1">
+    <div role="radiogroup" aria-label="Note language" className="grid grid-cols-3 gap-1 rounded-xl bg-black/[0.05] p-1">
       {NOTE_LANGUAGES.map((l) => (
         <button
           key={l.code}
