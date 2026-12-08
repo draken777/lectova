@@ -28,7 +28,7 @@ async function ClassGrid() {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("classes")
-    .select("id, name, color, emoji")
+    .select("id, name, color, emoji, notes(count)")
     .order("created_at");
 
   if (error) {
@@ -38,7 +38,7 @@ async function ClassGrid() {
       </p>
     );
   }
-  const classes = (data ?? []) as ClassRow[];
+  const classes = (data ?? []) as (ClassRow & { notes: { count: number }[] })[];
   if (classes.length === 0) redirect("/onboarding");
 
   return (
@@ -47,11 +47,16 @@ async function ClassGrid() {
         <li key={c.id}>
           <Link
             href={`/class/${c.id}`}
-            className="flex h-28 flex-col justify-between rounded-2xl p-4 text-white shadow-sm"
+            className="flex h-32 flex-col justify-between rounded-2xl p-4 text-white shadow-sm"
             style={{ backgroundColor: c.color }}
           >
             <span className="text-3xl">{c.emoji}</span>
-            <span className="font-semibold leading-tight">{c.name}</span>
+            <span>
+              <span className="block font-semibold leading-tight">{c.name}</span>
+              <span className="text-xs opacity-90">
+                {c.notes?.[0]?.count ?? 0} {(c.notes?.[0]?.count ?? 0) === 1 ? "note" : "notes"}
+              </span>
+            </span>
           </Link>
         </li>
       ))}

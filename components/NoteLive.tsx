@@ -4,7 +4,9 @@ import { useCallback, useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import LoadingBoard from "@/components/LoadingBoard";
 import NoteView from "@/components/NoteView";
-import { primaryButton } from "@/components/ui";
+import NoteActions, { type NoteMeta } from "@/components/NoteActions";
+import type { ClassRow } from "@/lib/types";
+import { errorText, primaryButton, secondaryButton } from "@/components/ui";
 
 export type NoteState = {
   status: "processing" | "ready" | "failed";
@@ -17,8 +19,14 @@ export type NoteState = {
 const STUCK_AFTER_MS = 2 * 60 * 1000; // a processing note older than this probably died
 
 /** Shows the note, polls every 2s while the AI works, and offers "Try again" on failure. */
-export default function NoteLive({ noteId, initial }: { noteId: string; initial: NoteState }) {
+type Props = { noteId: string; initial: NoteState; meta: NoteMeta; classes: ClassRow[] };
+
+export default function NoteLive({ noteId, initial, meta, classes }: Props) {
   const [note, setNote] = useState<NoteState>(initial);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
   const [now, setNow] = useState(() => Date.now());
 
@@ -80,17 +88,53 @@ export default function NoteLive({ noteId, initial }: { noteId: string; initial:
     );
   }
 
+  async function saveEdit() {
+    setSaving(true);
+    setSaveError(null);
+    const { error } = await createClient().from("notes").update({ content_md: draft }).eq("id", noteId);
+    setSaving(false);
+    if (error) return setSaveError("Couldn't save your changes. Check your internet and try again.");
+    setNote((n) => ({ ...n, content_md: draft }));
+    setEditing(false);
+  }
+
+  if (editing) {
+    return (
+      <div className="flex flex-col gap-3">
+        <p className="text-xs text-gray-500">
+          Edit the text below. Formulas use $…$ (inline) or $$…$$ (own line).
+        </p>
+        <textarea
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          className="min-h-[60vh] w-full rounded-xl border border-gray-300 bg-white p-3 font-mono text-sm"
+        />
+        {saveError && <p className={errorText}>{saveError}</p>}
+        <div className="sticky bottom-3 flex gap-2">
+          <button type="button" className={`${secondaryButton} flex-1`} onClick={() => setEditing(false)}>
+            Cancel
+          </button>
+          <button type="button" className={`${primaryButton} flex-1`} onClick={saveEdit} disabled={saving}>
+            {saving ? "Saving…" : "Save"}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-3">
+      <NoteActions
+        note={meta}
+        classes={classes}
+        busy={retrying}
+        onEdit={() => {
+          setDraft(note.content_md ?? "");
+          setEditing(true);
+        }}
+        onRegenerate={generate}
+      />
       <NoteView markdown={note.content_md} />
-      <button
-        type="button"
-        onClick={generate}
-        disabled={retrying}
-        className="self-start text-sm font-semibold text-indigo-600 disabled:opacity-60"
-      >
-        ↻ Regenerate notes
-      </button>
     </div>
   );
 }

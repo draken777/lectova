@@ -5,6 +5,7 @@ import Skeleton from "@/components/Skeleton";
 import NoteLive, { type NoteState } from "@/components/NoteLive";
 import PhotoStrip from "@/components/PhotoStrip";
 import { createClient } from "@/lib/supabase/server";
+import type { ClassRow } from "@/lib/types";
 
 export default function NotePage({ params }: PageProps<"/note/[noteId]">) {
   return (
@@ -28,13 +29,16 @@ export default function NotePage({ params }: PageProps<"/note/[noteId]">) {
 async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["params"] }) {
   const { noteId } = await params;
   const supabase = await createClient();
-  const { data: note } = await supabase
+  const [{ data: note }, { data: classList }] = await Promise.all([
+    supabase
     .from("notes")
     .select(
       "id, class_id, week_number, topic, content_md, status, error, updated_at, classes(name, emoji, color), note_photos(storage_path, position)",
     )
     .eq("id", noteId)
-    .maybeSingle();
+    .maybeSingle(),
+    supabase.from("classes").select("id, name, color, emoji").order("created_at"),
+  ]);
   if (!note) notFound();
 
   const cls = (Array.isArray(note.classes) ? note.classes[0] : note.classes) as
@@ -63,9 +67,21 @@ async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["pa
       </Link>
       <p className="text-sm font-medium text-gray-500">
         {cls?.name} · Week {note.week_number}
+        {note.topic ? ` · ${note.topic}` : ""}
       </p>
       <PhotoStrip urls={urls} />
-      <NoteLive noteId={note.id} initial={initial} />
+      <NoteLive
+        noteId={note.id}
+        initial={initial}
+        classes={(classList ?? []) as ClassRow[]}
+        meta={{
+          id: note.id,
+          classId: note.class_id,
+          weekNumber: note.week_number,
+          topic: note.topic,
+          photoPaths: paths,
+        }}
+      />
     </>
   );
 }
