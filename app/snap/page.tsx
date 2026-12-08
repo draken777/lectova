@@ -1,12 +1,28 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import PageShell from "@/components/PageShell";
 import SnapFlow from "@/components/SnapFlow";
+import Skeleton from "@/components/Skeleton";
 import { createClient } from "@/lib/supabase/server";
 import type { AutosortSlot } from "@/lib/autosort";
 import type { ClassRow } from "@/lib/types";
 
-export default async function SnapPage({ searchParams }: PageProps<"/snap">) {
+// The title shows instantly; classes + schedule stream in.
+export default function SnapPage({ searchParams }: PageProps<"/snap">) {
+  return (
+    <PageShell title="Snap the board" backHref="/library">
+      <Suspense fallback={<Skeleton rows={2} tall />}>
+        <SnapLoader searchParams={searchParams} />
+      </Suspense>
+      <Link href="/settings" className="text-center text-xs text-gray-400">
+        Wrong class or week? Check your schedule in Settings
+      </Link>
+    </PageShell>
+  );
+}
+
+async function SnapLoader({ searchParams }: { searchParams: PageProps<"/snap">["searchParams"] }) {
   const { classId } = await searchParams;
   const supabase = await createClient();
   const [classesRes, slotsRes, profileRes] = await Promise.all([
@@ -17,11 +33,9 @@ export default async function SnapPage({ searchParams }: PageProps<"/snap">) {
 
   if (classesRes.error || slotsRes.error) {
     return (
-      <PageShell title="Snap the board" backHref="/library">
-        <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
-          Couldn&apos;t load your classes. Check your internet and refresh.
-        </p>
-      </PageShell>
+      <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+        Couldn&apos;t load your classes. Check your internet and refresh.
+      </p>
     );
   }
   const classes = (classesRes.data ?? []) as ClassRow[];
@@ -31,17 +45,12 @@ export default async function SnapPage({ searchParams }: PageProps<"/snap">) {
   const today = new Date().toISOString().slice(0, 10);
 
   return (
-    <PageShell title="Snap the board" backHref={preset ? `/class/${preset}` : "/library"}>
-      <SnapFlow
-        classes={classes}
-        slots={(slotsRes.data ?? []) as AutosortSlot[]}
-        semesterStart={profileRes.data?.semester_start ?? today}
-        timezone={profileRes.data?.timezone ?? "Asia/Baku"}
-        presetClassId={preset}
-      />
-      <Link href="/settings" className="text-center text-xs text-gray-400">
-        Wrong class or week? Check your schedule in Settings
-      </Link>
-    </PageShell>
+    <SnapFlow
+      classes={classes}
+      slots={(slotsRes.data ?? []) as AutosortSlot[]}
+      semesterStart={profileRes.data?.semester_start ?? today}
+      timezone={profileRes.data?.timezone ?? "Asia/Baku"}
+      presetClassId={preset}
+    />
   );
 }
