@@ -1,0 +1,77 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import SemesterForm from "@/components/SemesterForm";
+import ClassesEditor from "@/components/ClassesEditor";
+import ScheduleGrid from "@/components/ScheduleGrid";
+import { primaryButton, secondaryButton } from "@/components/ui";
+
+const STEPS = [
+  { title: "When did your semester start?", hint: "Step 1 of 3" },
+  { title: "Add your classes", hint: "Step 2 of 3" },
+  { title: "When are your classes?", hint: "Step 3 of 3 · this lets Lectova sort photos automatically" },
+];
+
+/** 3 short screens: semester start → classes → weekly times. */
+export default function OnboardingWizard() {
+  const router = useRouter();
+  const [step, setStep] = useState(0);
+  const [classCount, setClassCount] = useState(0);
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex gap-1.5">
+        {STEPS.map((_, i) => (
+          <span key={i} className={`h-1.5 flex-1 rounded-full ${i <= step ? "bg-indigo-600" : "bg-gray-200"}`} />
+        ))}
+      </div>
+      <div>
+        <p className="text-xs font-medium text-gray-500">{STEPS[step].hint}</p>
+        <h2 className="text-xl font-bold">{STEPS[step].title}</h2>
+      </div>
+
+      {step === 0 && <SemesterForm saveLabel="Next" onSaved={() => setStep(1)} />}
+
+      {step === 1 && (
+        <>
+          <ClassesEditor onChange={(c) => setClassCount(c.length)} />
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setStep(0)} className={`${secondaryButton} flex-1`}>
+              Back
+            </button>
+            <button
+              type="button"
+              onClick={() => setStep(2)}
+              disabled={classCount === 0}
+              className={`${primaryButton} flex-[2]`}
+            >
+              {classCount === 0 ? "Add at least 1 class" : "Next"}
+            </button>
+          </div>
+        </>
+      )}
+
+      {step === 2 && (
+        <>
+          <ScheduleGrid />
+          <div className="flex gap-2">
+            <button type="button" onClick={() => setStep(1)} className={`${secondaryButton} flex-1`}>
+              Back
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                router.push("/library");
+                router.refresh();
+              }}
+              className={`${primaryButton} flex-[2]`}
+            >
+              Finish
+            </button>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

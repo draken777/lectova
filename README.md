@@ -14,7 +14,7 @@ Specs: `mds/PRODUCT_SPEC.md`, `mds/TECH_SPEC.md`, `mds/BUILD_PLAN.md`, `CLAUDE.m
 | 5 | Run locally, push to GitHub, first Vercel deploy | you (steps below) |
 | 6 | `supabase/schema.sql` + private `board-photos` bucket + storage policies + share-link function | ✅ done |
 | 7 | Sign up / log in / log out (email + password and Google); protect every page except `/`, login/signup and shared notes | ✅ done |
-| 8 | Onboarding (max 3 screens): semester start → classes (name, emoji, color) → weekly slots; reuse on Settings | next |
+| 8 | Onboarding (max 3 screens): semester start → classes (name, emoji, color) → weekly slots; reuse on Settings | ✅ done |
 | 9 | Add your real 4 classes on your phone | you |
 
 ## Run locally

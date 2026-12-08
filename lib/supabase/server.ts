@@ -7,8 +7,8 @@ import { getSupabaseEnv } from "@/lib/env";
 
 /** Acts as the logged-in user (row-level security applies). Use this by default. */
 export async function createClient() {
+  const cookieStore = await cookies(); // first, so Next.js knows this page is per-user
   const { url, anonKey } = getSupabaseEnv();
-  const cookieStore = await cookies();
 
   return createServerClient(url, anonKey, {
     cookies: {
