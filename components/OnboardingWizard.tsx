@@ -10,7 +10,7 @@ import { primaryButton, secondaryButton } from "@/components/ui";
 const STEPS = [
   { title: "When did your semester start?", hint: "Step 1 of 3" },
   { title: "Add your classes", hint: "Step 2 of 3" },
-  { title: "When are your classes?", hint: "Step 3 of 3 · this lets Lectova sort photos automatically" },
+  { title: "When are your classes?", hint: "Step 3 of 3 · optional, lets Lectova sort photos automatically" },
 ];
 
 /** 3 short screens: semester start → classes → weekly times. */
@@ -18,6 +18,11 @@ export default function OnboardingWizard() {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [classCount, setClassCount] = useState(0);
+
+  function finish() {
+    router.push("/library");
+    router.refresh();
+  }
 
   return (
     <div className="flex flex-col gap-5">
@@ -55,18 +60,18 @@ export default function OnboardingWizard() {
       {step === 2 && (
         <>
           <ScheduleGrid />
+          <p className="text-xs text-gray-500">
+            No time to add your schedule? Skip it. You can still snap from inside a class, or add
+            times later in Settings.
+          </p>
           <div className="flex gap-2">
             <button type="button" onClick={() => setStep(1)} className={`${secondaryButton} flex-1`}>
               Back
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                router.push("/library");
-                router.refresh();
-              }}
-              className={`${primaryButton} flex-[2]`}
-            >
+            <button type="button" onClick={finish} className={`${secondaryButton} flex-1`}>
+              Skip
+            </button>
+            <button type="button" onClick={finish} className={`${primaryButton} flex-[1.5]`}>
               Finish
             </button>
           </div>

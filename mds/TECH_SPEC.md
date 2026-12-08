@@ -137,6 +137,8 @@ slot end, Sunday, no slots).
 1. **Client:** pick 1–5 images (`<input type="file" accept="image/*" capture="environment" multiple>`).
    Resize to max 1600px long side, JPEG quality 0.8 (`lib/image.ts`) to save time and cost.
 2. **Client:** run auto-sort → show class/week dropdowns + optional topic.
+   If the snap was started from inside a class page (`/snap?classId=…`), pre-select that class
+   and only auto-detect the week. The weekly schedule is optional (onboarding lets users skip it).
 3. **Client:** create note row (`status='processing'`), upload photos to Storage,
    insert `note_photos`, then `POST /api/notes/generate { noteId }`.
 4. **Server route:** verify user owns the note → download photos from Storage →

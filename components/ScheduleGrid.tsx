@@ -7,6 +7,15 @@ import { errorText, inputClass } from "@/components/ui";
 
 const hhmm = (t: string) => t.slice(0, 5);
 
+/** Lectures at our university last 1h15m, so the end time defaults to start + 75 min. */
+export const DEFAULT_LECTURE_MINUTES = 75;
+
+export function addMinutes(time: string, minutes: number) {
+  const [h, m] = time.split(":").map(Number);
+  const total = Math.min(h * 60 + m + minutes, 23 * 60 + 59);
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
 /** Weekly time slots for each class, e.g. PP1 · Mon 10:00–11:50. */
 export default function ScheduleGrid() {
   const [classes, setClasses] = useState<ClassRow[]>([]);
@@ -111,7 +120,7 @@ function AddSlotRow({
 }) {
   const [weekday, setWeekday] = useState(1);
   const [start, setStart] = useState("10:00");
-  const [end, setEnd] = useState("11:50");
+  const [end, setEnd] = useState(addMinutes("10:00", DEFAULT_LECTURE_MINUTES));
   const [busy, setBusy] = useState(false);
 
   async function submit() {
@@ -134,7 +143,10 @@ function AddSlotRow({
           </option>
         ))}
       </select>
-      <input type="time" value={start} onChange={(e) => setStart(e.target.value)} className={`${inputClass} min-w-0 px-2`} aria-label="Start" />
+      <input type="time" value={start} onChange={(e) => {
+          setStart(e.target.value);
+          if (e.target.value) setEnd(addMinutes(e.target.value, DEFAULT_LECTURE_MINUTES));
+        }} className={`${inputClass} min-w-0 px-2`} aria-label="Start" />
       <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} className={`${inputClass} min-w-0 px-2`} aria-label="End" />
       <button
         type="button"
