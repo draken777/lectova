@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { MAX_INPUT_BYTES, MAX_PHOTOS, compressImage } from "@/lib/image";
+import { MAX_INPUT_BYTES, MAX_PHOTOS, PhotoReadError, compressImage } from "@/lib/image";
 import { errorText } from "@/components/ui";
 
 export type PickedPhoto = {
@@ -33,12 +33,12 @@ export default function PhotoPicker({ photos, onChange }: Props) {
     setBusy(true);
     const added: PickedPhoto[] = [];
     for (const file of files) {
-      if (!file.type.startsWith("image/")) {
+      if (file.type && !file.type.startsWith("image/")) {
         setError("That file isn't a photo.");
         continue;
       }
       if (file.size > MAX_INPUT_BYTES) {
-        setError("One photo is bigger than 8 MB, so it was skipped.");
+        setError("One photo is bigger than 30 MB, so it was skipped.");
         continue;
       }
       try {
@@ -49,8 +49,10 @@ export default function PhotoPicker({ photos, onChange }: Props) {
           url: URL.createObjectURL(blob),
           takenAt: file.lastModified || Date.now(),
         });
-      } catch {
-        setError("Couldn't read one of the photos. Try taking it again.");
+      } catch (err) {
+        setError(
+          err instanceof PhotoReadError ? err.message : "Couldn't read one of the photos. Try taking it again.",
+        );
       }
     }
     setBusy(false);
