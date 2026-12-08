@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { WEEKDAYS, type ClassRow, type SlotRow } from "@/lib/types";
 import { errorText, inputClass } from "@/components/ui";
+import TimeSelect from "@/components/TimeSelect";
 
 const hhmm = (t: string) => t.slice(0, 5);
 
@@ -12,7 +13,7 @@ export const DEFAULT_LECTURE_MINUTES = 75;
 
 export function addMinutes(time: string, minutes: number) {
   const [h, m] = time.split(":").map(Number);
-  const total = Math.min(h * 60 + m + minutes, 23 * 60 + 59);
+  const total = Math.min(h * 60 + m + minutes, 23 * 60 + 55);
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
@@ -143,11 +144,15 @@ function AddSlotRow({
           </option>
         ))}
       </select>
-      <input type="time" value={start} onChange={(e) => {
-          setStart(e.target.value);
-          if (e.target.value) setEnd(addMinutes(e.target.value, DEFAULT_LECTURE_MINUTES));
-        }} className={`${inputClass} min-w-0 px-2`} aria-label="Start" />
-      <input type="time" value={end} onChange={(e) => setEnd(e.target.value)} className={`${inputClass} min-w-0 px-2`} aria-label="End" />
+      <TimeSelect
+        label="Start"
+        value={start}
+        onChange={(v) => {
+          setStart(v);
+          setEnd(addMinutes(v, DEFAULT_LECTURE_MINUTES));
+        }}
+      />
+      <TimeSelect label="End" value={end} onChange={setEnd} />
       <button
         type="button"
         onClick={submit}
