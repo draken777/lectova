@@ -96,6 +96,11 @@ create policy "own slots"   on class_slots for all to authenticated using (auth.
 create policy "own notes"   on notes       for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 create policy "own photos"  on note_photos for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
 
+-- Table access for logged-in users (row-level security above still limits them to their own rows).
+-- Explicit so it works even when "Grant API access to new tables automatically" is off.
+grant usage on schema public to anon, authenticated;
+grant select, insert, update, delete on profiles, classes, class_slots, notes, note_photos to authenticated;
+
 -- ─────────────── Share links: anyone with the link can read that one note ───────────────
 -- No public policy on the tables (that would let people list every shared note).
 -- Instead, this function returns a single note only if you know its share_id.
