@@ -65,7 +65,8 @@ export async function boardToNotes(input: BoardToNotesInput): Promise<BoardToNot
     );
   }
   const client = new Anthropic({ timeout: 55_000, maxRetries: 1 });
-  const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
+  const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5"; // read on every request
+  console.log(`[notes] asking ${model} to read ${input.images.length} photo(s)`);
 
   const content: Anthropic.Beta.BetaContentBlockParam[] = [
     ...input.images.map(
