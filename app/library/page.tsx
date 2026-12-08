@@ -80,10 +80,10 @@ async function ClassGrid() {
   return (
     <>
       <ul className="grid grid-cols-2 gap-3">
-        {classes.map((c) => {
+        {classes.map((c, i) => {
           const count = c.notes?.[0]?.count ?? 0;
           return (
-            <li key={c.id}>
+            <li key={c.id} className="lv-rise" style={{ animationDelay: `${Math.min(i, 8) * 70}ms` }}>
               <Link
                 href={`/class/${c.id}`}
                 className="relative flex h-36 flex-col justify-between overflow-hidden rounded-2xl p-4 text-white shadow-card transition active:scale-[0.97]"
@@ -105,7 +105,7 @@ async function ClassGrid() {
             </li>
           );
         })}
-        <li>
+        <li className="lv-rise" style={{ animationDelay: `${Math.min(classes.length, 8) * 70}ms` }}>
           <AddClassCard classCount={classes.length} />
         </li>
       </ul>

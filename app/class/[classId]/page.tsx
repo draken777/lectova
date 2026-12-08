@@ -89,8 +89,8 @@ async function ClassContent({ params }: { params: PageProps<"/class/[classId]">[
         </div>
       )}
 
-      {[...weeks.entries()].map(([week, items]) => (
-        <section key={week} className="flex flex-col gap-2">
+      {[...weeks.entries()].map(([week, items], wi) => (
+        <section key={week} className="lv-rise flex flex-col gap-2" style={{ animationDelay: `${Math.min(wi, 6) * 70}ms` }}>
           <h2 className="flex items-center gap-2 text-xs font-bold tracking-[0.08em] text-muted uppercase">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />
             {t.common.week(week)}

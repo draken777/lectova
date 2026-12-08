@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { MAX_INPUT_BYTES, MAX_PHOTOS, PhotoReadError, compressImage } from "@/lib/image";
 import { errorText } from "@/components/ui";
+import PhotoScan from "@/components/PhotoScan";
 import { useT } from "@/components/I18nProvider";
 
 export type PickedPhoto = {
@@ -29,6 +30,9 @@ export default function PhotoPicker({ photos, onChange }: Props) {
   const galleryRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Plays the full-screen "board found → flash → into the tray" moment for the newest photo.
+  const [scan, setScan] = useState<{ url: string; count: number } | null>(null);
+  const endScan = useCallback(() => setScan(null), []);
 
   async function addFiles(list: FileList | null) {
     if (!list || list.length === 0) return;
@@ -67,6 +71,7 @@ export default function PhotoPicker({ photos, onChange }: Props) {
     }
     setBusy(false);
     onChange([...photos, ...added]);
+    if (added.length > 0) setScan({ url: added[added.length - 1].url, count: photos.length + added.length });
   }
 
   function remove(id: string) {
@@ -79,6 +84,7 @@ export default function PhotoPicker({ photos, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
+      {scan && <PhotoScan key={scan.url} url={scan.url} count={scan.count} onDone={endScan} />}
       {/* Opens the back camera directly on phones */}
       <input
         ref={cameraRef}
@@ -106,7 +112,7 @@ export default function PhotoPicker({ photos, onChange }: Props) {
       {photos.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {photos.map((p, i) => (
-            <div key={p.id} className="relative aspect-square overflow-hidden rounded-2xl bg-black/[0.07] shadow-card ring-1 ring-black/5">
+            <div key={p.id} className="lv-photo-in relative aspect-square overflow-hidden rounded-2xl bg-black/[0.07] shadow-card ring-1 ring-black/5">
               {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
               <img src={p.url} alt={t.snap.photo(i + 1)} className="h-full w-full object-cover" />
               <button
@@ -165,7 +171,7 @@ export default function PhotoPicker({ photos, onChange }: Props) {
         {t.snap.gallery}
       </button>
       {photos.length > 0 && (
-        <p className="text-center text-xs text-muted">
+        <p key={photos.length} className="lv-badge text-center text-xs text-muted">
           {t.snap.count(photos.length, MAX_PHOTOS)}
         </p>
       )}

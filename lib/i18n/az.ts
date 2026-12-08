@@ -161,6 +161,7 @@ const az: Dict = {
     shareText: (topic: string) => `${topic} — Lectova qeydləri`,
   },
   snap: {
+    boardFound: "Lövhə tapıldı",
     title: "Lövhənin şəklini çək",
     takePhoto: "Lövhənin şəklini çək",
     takeAnother: "Daha bir şəkil çək",

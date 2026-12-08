@@ -11,9 +11,18 @@ import { tidyMath } from "@/lib/tidyMath";
 
 /** Renders AI notes: headings, lists, tables, LaTeX formulas and highlighted code. */
 /** hideTitle: the page already shows the topic as its heading, so skip the note's own "# title". */
-export default function NoteView({ markdown, hideTitle = false }: { markdown: string; hideTitle?: boolean }) {
+/** reveal: the note was just generated, so its blocks appear one by one (otherwise one soft fade-in). */
+export default function NoteView({
+  markdown,
+  hideTitle = false,
+  reveal = false,
+}: {
+  markdown: string;
+  hideTitle?: boolean;
+  reveal?: boolean;
+}) {
   return (
-    <article className={`note-md ${hideTitle ? "[&>h1:first-child]:hidden" : ""} rounded-2xl border border-black/5 bg-white px-5 py-6 shadow-card`}>
+    <article className={`note-md ${reveal ? "lv-reveal" : "lv-rise"} ${hideTitle ? "[&>h1:first-child]:hidden" : ""} rounded-2xl border border-black/5 bg-white px-5 py-6 shadow-card`}>
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex, rehypeHighlight]}>
         {tidyMath(markdown)}
       </ReactMarkdown>

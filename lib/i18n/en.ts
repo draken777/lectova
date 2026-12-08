@@ -152,6 +152,7 @@ const en = {
     shareText: (topic: string) => `${topic} — notes on Lectova`,
   },
   snap: {
+    boardFound: "Board found",
     title: "Snap the board",
     takePhoto: "Take a photo of the board",
     takeAnother: "Take another photo",
