@@ -31,7 +31,11 @@ Rules:
 - Combine all photos into ONE note, in logical order. Remove duplicates between photos.
 - Expand short board points into full, simple explanations a student can revise from,
   but never invent facts that contradict the board. If something is unreadable, write [unclear].
-- Formulas: LaTeX, inline $...$ and block $$...$$.
+- Formulas: LaTeX. Use inline $...$ only for short symbols or a formula inside a sentence.
+  Put every standalone equation and every step of a derivation in its own display block,
+  with $$ on its own line before and after. Never put two formulas next to each other on one line.
+- In LaTeX use commands, not Unicode symbols: \\Delta, \\omega, \\lambda, \\beta, \\int, \\Rightarrow, \\cdot, -.
+  Write multi-letter subscripts as text: v_{\\text{cm}}. Evaluation limits: \\Big|_{0}^{L}.
 - Code: fenced code blocks with the language (e.g. \`\`\`c).
 - Diagrams: describe them briefly in words, or as a small table if suitable.
 - Write in the same language as the board.
