@@ -16,6 +16,11 @@ type Props = {
   onChange: (photos: PickedPhoto[]) => void;
 };
 
+/** Unique id for a picked photo. crypto.randomUUID only exists on https/localhost, not on http://192.168.x.x. */
+function localId() {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
 /** Take photos with the camera or pick from the gallery (1–5), compressed, with previews. */
 export default function PhotoPicker({ photos, onChange }: Props) {
   const cameraRef = useRef<HTMLInputElement>(null);
@@ -44,14 +49,17 @@ export default function PhotoPicker({ photos, onChange }: Props) {
       try {
         const blob = await compressImage(file);
         added.push({
-          id: crypto.randomUUID(),
+          id: localId(),
           blob,
           url: URL.createObjectURL(blob),
           takenAt: file.lastModified || Date.now(),
         });
       } catch (err) {
+        console.error("[photo] failed", file.name, file.type, file.size, err);
         setError(
-          err instanceof PhotoReadError ? err.message : "Couldn't read one of the photos. Try taking it again.",
+          err instanceof PhotoReadError
+            ? err.message
+            : `Couldn't read one of the photos. Try taking it again. (${file.type || "unknown type"}, ${Math.round(file.size / 1024)} KB: ${err instanceof Error ? err.message : String(err)})`,
         );
       }
     }
