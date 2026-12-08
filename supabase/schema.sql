@@ -94,9 +94,14 @@ alter table note_photos enable row level security;
 
 create policy "own profile" on profiles    for all to authenticated using (auth.uid() = id)      with check (auth.uid() = id);
 create policy "own classes" on classes     for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "own slots"   on class_slots for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "own notes"   on notes       for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
-create policy "own photos"  on note_photos for all to authenticated using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy "own slots"   on class_slots for all to authenticated using (auth.uid() = user_id)
+  with check (auth.uid() = user_id and exists (select 1 from classes c where c.id = class_id and c.user_id = auth.uid()));
+create policy "own notes" on notes for all to authenticated using (auth.uid() = user_id)
+  with check (auth.uid() = user_id and exists (select 1 from classes c where c.id = class_id and c.user_id = auth.uid()));
+create policy "own photos" on note_photos for all to authenticated using (auth.uid() = user_id)
+  with check (auth.uid() = user_id
+    and storage_path like auth.uid()::text || '/%' and storage_path not like '%..%'
+    and exists (select 1 from notes n where n.id = note_id and n.user_id = auth.uid()));
 
 -- Table access for logged-in users (row-level security above still limits them to their own rows).
 -- Explicit so it works even when "Grant API access to new tables automatically" is off.
@@ -120,21 +125,24 @@ returns table (
 language sql stable security definer set search_path = '' as $$
   select n.topic, n.content_md, n.week_number, c.name, c.emoji, c.color, n.taken_at,
          coalesce(array(select p.storage_path from public.note_photos p
-                        where p.note_id = n.id order by p.position), '{}')
+                        where p.note_id = n.id and p.user_id = n.user_id
+                          and p.storage_path like n.user_id::text || '/%' and p.storage_path not like '%..%'
+                        order by p.position), '{}')
   from public.notes n
-  join public.classes c on c.id = n.class_id
+  join public.classes c on c.id = n.class_id and c.user_id = n.user_id
   where n.share_id = p_share_id
     and p_share_id is not null
     and length(p_share_id) >= 12
     and n.status = 'ready'
 $$;
 
+revoke execute on function get_shared_note(text) from public;
 grant execute on function get_shared_note(text) to anon, authenticated;
 -- Photos on the shared page are shown with short-lived signed URLs made on the server.
 
 -- ─────────────── Storage: private bucket, own folder only ───────────────
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('board-photos', 'board-photos', false, 8388608, array['image/jpeg', 'image/png', 'image/webp'])
+values ('board-photos', 'board-photos', false, 8388608, array['image/jpeg'])
 on conflict (id) do nothing;
 
 create policy "read own board photos" on storage.objects for select to authenticated
