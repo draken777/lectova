@@ -54,7 +54,6 @@ button, a { touch-action: manipulation; }
 @keyframes lv-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes lv-pop { 0% { opacity: 0; transform: scale(1.12); } 100% { opacity: 1; transform: none; } }
 @keyframes lv-badge { 0% { transform: scale(0); } 70% { transform: scale(1.25); } 100% { transform: scale(1); } }
-@keyframes lv-highlight { from { background-size: 0 100%; } to { background-size: 100% 100%; } }
 
 /* Fade + rise on mount. Stagger with style={{ animationDelay }}. */
 .lv-rise { animation: lv-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
@@ -123,7 +122,7 @@ button, a { touch-action: manipulation; }
 }
 .lv-chalk-stick { transform: rotate(-25deg) translate(4px, 6px); animation: lv-chalk-stick 3.6s linear infinite; }
 
-/* Note reveal: blocks appear one after another; formulas get a highlighter swipe. */
+/* Note reveal: blocks appear one after another. */
 .lv-reveal > * { animation: lv-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
 .lv-reveal > :nth-child(2) { animation-delay: 90ms; }
 .lv-reveal > :nth-child(3) { animation-delay: 180ms; }
@@ -137,15 +136,12 @@ button, a { touch-action: manipulation; }
 .lv-reveal > :nth-child(11) { animation-delay: 900ms; }
 .lv-reveal > :nth-child(12) { animation-delay: 990ms; }
 .lv-reveal > :nth-child(n + 13) { animation-delay: 1.1s; }
-.lv-reveal .katex-display > .katex > .katex-html { width: fit-content; margin-inline: auto; padding-inline: 0.25rem; background: linear-gradient(transparent 70%, #ffe58a99 70%, #ffe58a99 92%, transparent 92%) no-repeat;
-  background-size: 0 100%; animation: lv-highlight 0.7s 1.2s ease forwards; }
 
 @media (prefers-reduced-motion: reduce) {
   .lv-rise, .lv-photo-in, .lv-badge, .lv-reveal > * { animation: none !important; }
   .lv-scan { display: none; }
   .lv-chalk-line { animation: none !important; }
   .lv-chalk-stick { display: none; }
-  .lv-reveal .katex-display > .katex > .katex-html { animation: none; background-size: 100% 100%; }
 }
 
 /* ── Download PDF (print): just the note, black on white, nothing cut off ── */
@@ -160,7 +156,6 @@ button, a { touch-action: manipulation; }
     -webkit-print-color-adjust: exact;
   }
   .lv-reveal > * { animation: none !important; }
-  .note-md .katex-html { background: none !important; }
   .note-md {
     border: 0 !important;
     box-shadow: none !important;
