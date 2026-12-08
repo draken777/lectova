@@ -106,9 +106,15 @@ export default function PhotoPicker({ photos, onChange }: Props) {
       {photos.length > 0 && (
         <div className="grid grid-cols-3 gap-2">
           {photos.map((p, i) => (
-            <div key={p.id} className="relative aspect-square overflow-hidden rounded-2xl bg-black/[0.07] shadow-card ring-1 ring-black/5">
+            <div key={p.id} className="lv-photo-in relative aspect-square overflow-hidden rounded-2xl bg-black/[0.07] shadow-card ring-1 ring-black/5">
               {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
               <img src={p.url} alt={t.snap.photo(i + 1)} className="h-full w-full object-cover" />
+              {/* New photo: corners lock onto it, then a camera flash (CSS only, runs once on mount) */}
+              <span className="lv-corner tl" aria-hidden />
+              <span className="lv-corner tr" aria-hidden />
+              <span className="lv-corner bl" aria-hidden />
+              <span className="lv-corner br" aria-hidden />
+              <span className="lv-flash" aria-hidden />
               <button
                 type="button"
                 onClick={() => remove(p.id)}
@@ -165,7 +171,7 @@ export default function PhotoPicker({ photos, onChange }: Props) {
         {t.snap.gallery}
       </button>
       {photos.length > 0 && (
-        <p className="text-center text-xs text-muted">
+        <p key={photos.length} className="lv-badge text-center text-xs text-muted">
           {t.snap.count(photos.length, MAX_PHOTOS)}
         </p>
       )}

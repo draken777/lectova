@@ -32,6 +32,13 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
   const [retrying, setRetrying] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  // True once we've watched this note finish processing on this page: play the block-by-block reveal.
+  const [justFinished, setJustFinished] = useState(false);
+  const [prevStatus, setPrevStatus] = useState(note.status);
+  if (note.status !== prevStatus) {
+    setPrevStatus(note.status);
+    if (prevStatus === "processing" && note.status === "ready") setJustFinished(true);
+  }
 
   // Poll while processing.
   useEffect(() => {
@@ -146,7 +153,7 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
         }}
         onRegenerate={generate}
       />
-      <NoteView markdown={note.content_md} hideTitle />
+      <NoteView markdown={note.content_md} hideTitle reveal={justFinished} />
     </div>
   );
 }
