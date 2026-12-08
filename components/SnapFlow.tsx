@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -8,8 +9,7 @@ import { GENERAL_CLASS, isGeneralClass, type ClassRow } from "@/lib/types";
 import { useT } from "@/components/I18nProvider";
 import PhotoPicker, { type PickedPhoto } from "@/components/PhotoPicker";
 import ClassWeekPicker from "@/components/ClassWeekPicker";
-import { errorText, label, primaryButton } from "@/components/ui";
-import LanguageToggle from "@/components/LanguageToggle";
+import { errorText, primaryButton } from "@/components/ui";
 import type { NoteLanguage } from "@/lib/language";
 
 type Props = {
@@ -147,20 +147,31 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
             classId={classId}
             weekNumber={weekNumber}
             topic={topic}
-            hint={hint}
+            language={language}
+            disabled={busy}
             onChange={(v) => {
               setManual({ classId: v.classId, weekNumber: v.weekNumber });
               setTopic(v.topic);
             }}
+            onLanguage={setLanguage}
           />
-          <div className="flex flex-col gap-2">
-            <span className={label}>{t.language.noteLanguage}</span>
-            <LanguageToggle value={language} onChange={setLanguage} disabled={busy} />
-          </div>
+          {hint && <p className="-mt-1 px-1 text-center text-xs text-muted">{hint}</p>}
+          <Link href="/settings" className="-mt-2 text-center text-xs text-muted/70 underline-offset-2 active:underline">
+            {t.snap.wrongClass}
+          </Link>
           {error && <p className={errorText}>{error}</p>}
-          <button type="button" onClick={makeNotes} disabled={busy} className={`${primaryButton} h-14 text-lg shadow-float`}>
-            {status ?? t.snap.make}
-          </button>
+          {/* Always one thumb-tap away. */}
+          <div
+            className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/90 backdrop-blur-md"
+            style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+          >
+            <div className="mx-auto w-full max-w-md px-4 pt-3">
+              <button type="button" onClick={makeNotes} disabled={busy} className={`${primaryButton} h-14 w-full text-lg shadow-float`}>
+                {status ?? t.snap.make}
+              </button>
+            </div>
+          </div>
+          <div className="h-20" aria-hidden />
         </>
       )}
       {photos.length === 0 && error && <p className={errorText}>{error}</p>}

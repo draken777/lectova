@@ -9,6 +9,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { ClassRow } from "@/lib/types";
 import { getLocale } from "@/lib/i18n/server";
 import { getDict, intlLocale } from "@/lib/i18n";
+import { localParts, weekNumberFor } from "@/lib/autosort";
+import { previewText } from "@/lib/preview";
 
 type NoteListItem = {
   id: string;
@@ -16,6 +18,8 @@ type NoteListItem = {
   topic: string | null;
   status: "processing" | "ready" | "failed";
   taken_at: string;
+  content_md: string | null;
+  note_photos: { storage_path: string; position: number }[] | null;
 };
 
 // Class page: notes grouped by week, newest week first.
@@ -38,18 +42,48 @@ async function ClassContent({ params }: { params: PageProps<"/class/[classId]">[
   const locale = await getLocale();
   const t = getDict(locale);
   const supabase = await createClient();
-  const [classRes, notesRes] = await Promise.all([
+  const [classRes, notesRes, profileRes] = await Promise.all([
     supabase.from("classes").select("id, name, color, emoji").eq("id", classId).maybeSingle(),
     supabase
       .from("notes")
-      .select("id, week_number, topic, status, taken_at")
+      .select("id, week_number, topic, status, taken_at, content_md, note_photos(storage_path, position)")
       .eq("class_id", classId)
       .order("week_number", { ascending: false })
       .order("taken_at", { ascending: false }),
+    supabase.from("profiles").select("semester_start, timezone").maybeSingle(),
   ]);
   if (!classRes.data) notFound();
   const c = classRes.data as ClassRow;
   const notes = (notesRes.data ?? []) as NoteListItem[];
+
+  // First board photo of each note as a small thumbnail (one batch of signed URLs).
+  const firstPhoto = new Map<string, string>();
+  for (const n of notes) {
+    const first = [...(n.note_photos ?? [])].sort((a, b) => a.position - b.position)[0];
+    if (first) firstPhoto.set(n.id, first.storage_path);
+  }
+  const thumbs = new Map<string, string>();
+  if (firstPhoto.size) {
+    const paths = [...firstPhoto.values()];
+    const { data: signed } = await supabase.storage.from("board-photos").createSignedUrls(paths, 60 * 60);
+    const byPath = new Map((signed ?? []).flatMap((x) => (x.signedUrl && x.path ? [[x.path, x.signedUrl] as const] : [])));
+    for (const [noteId, path] of firstPhoto) {
+      const url = byPath.get(path);
+      if (url) thumbs.set(noteId, url);
+    }
+  }
+
+  // Week dates from the semester start, and which week is "this week".
+  const semesterStart = profileRes.data?.semester_start as string | undefined;
+  const timezone = profileRes.data?.timezone ?? "Asia/Baku";
+  const thisWeek = semesterStart ? weekNumberFor(semesterStart, localParts(new Date(), timezone).date) : null;
+  const dateFmt = new Intl.DateTimeFormat(intlLocale(locale), { day: "numeric", month: "short", timeZone: "UTC" });
+  const weekRange = (week: number) => {
+    if (!semesterStart) return null;
+    const start = new Date(Date.parse(`${semesterStart}T00:00:00Z`) + (week - 1) * 7 * 86_400_000);
+    const end = new Date(start.getTime() + 6 * 86_400_000);
+    return dateFmt.formatRange(start, end);
+  };
 
   const weeks = new Map<number, NoteListItem[]>();
   for (const n of notes) weeks.set(n.week_number, [...(weeks.get(n.week_number) ?? []), n]);
@@ -94,21 +128,39 @@ async function ClassContent({ params }: { params: PageProps<"/class/[classId]">[
           <h2 className="flex items-center gap-2 text-xs font-bold tracking-[0.08em] text-muted uppercase">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: c.color }} />
             {t.common.week(week)}
+            {weekRange(week) && <span className="font-semibold tracking-normal text-muted/60 normal-case">· {weekRange(week)}</span>}
+            {week === thisWeek && (
+              <span className="ml-auto rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] tracking-[0.04em] text-brand-600">
+                {t.classPage.thisWeek}
+              </span>
+            )}
           </h2>
           <ul className="flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-card">
             {items.map((n, i) => (
               <li key={n.id} className={i > 0 ? "border-t border-black/5" : ""}>
-                <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-4 py-3.5 active:bg-black/[0.03]">
+                <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-3 py-3 active:bg-black/[0.03]">
+                  {thumbs.get(n.id) ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- signed Supabase URL
+                    <img src={thumbs.get(n.id)} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl bg-black/5 object-cover" />
+                  ) : (
+                    <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-board text-xl" aria-hidden>
+                      📝
+                    </span>
+                  )}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">
                       {n.topic || (n.status === "processing" ? t.classPage.reading : t.classPage.untitled)}
                     </span>
-                    <span className="text-xs text-muted">
+                    {n.status === "ready" && previewText(n.content_md, 120) && (
+                      <span className="block truncate text-[13px] text-ink/60">{previewText(n.content_md, 120)}</span>
+                    )}
+                    <span className="block text-xs text-muted">
                       {new Date(n.taken_at).toLocaleDateString(intlLocale(locale), {
                         weekday: "short",
                         day: "numeric",
                         month: "short",
                       })}
+                      {(n.note_photos?.length ?? 0) > 0 && ` · ${t.classPage.photos(n.note_photos!.length)}`}
                     </span>
                   </span>
                   {n.status === "processing" && (
