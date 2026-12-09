@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { getDict, LOCALE_COOKIE, type Locale } from "@/lib/i18n";
+import "@/lib/install"; // starts listening for Chrome's install event on every page
 
 const LocaleContext = createContext<Locale>("en");
 

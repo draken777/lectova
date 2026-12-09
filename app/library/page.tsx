@@ -9,6 +9,7 @@ import { TopBar } from "@/components/PageShell";
 import { getLocale } from "@/lib/i18n/server";
 import { getDict, intlLocale } from "@/lib/i18n";
 import AddClassCard from "@/components/AddClassCard";
+import InstallBanner from "@/components/InstallBanner";
 import { localParts, toMinutes, weekNumberFor, type AutosortSlot } from "@/lib/autosort";
 import { classGradient } from "@/lib/classStyle";
 
@@ -56,6 +57,7 @@ export default async function LibraryPage() {
         >
           <HomeContent />
         </Suspense>
+        <InstallBanner />
       </main>
       <SnapButton label={t.home.snap} />
     </>
