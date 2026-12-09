@@ -6,7 +6,7 @@
 | Framework | Next.js (App Router), TypeScript | One codebase for frontend + API routes; deploys easily on Vercel |
 | Styling | Tailwind CSS | Fast mobile-first UI |
 | Auth / DB / Files | Supabase (Auth, Postgres, Storage) | Free tier, row-level security, simple JS client |
-| AI | Claude API with vision (`@anthropic-ai/sdk`), model `claude-sonnet-5-5` | Reads handwriting, formulas and code from images well |
+| AI | Claude API with vision (`@anthropic-ai/sdk`), model `claude-haiku-5-5` (fixed in `lib/ai/boardToNotes.ts`) | Reads handwriting, formulas and code from images well |
 | Markdown | `react-markdown`, `remark-gfm`, `remark-math`, `rehype-katex`, `rehype-highlight` | Renders formulas + code |
 | Hosting | Vercel | Free, auto-deploy from GitHub |
 
@@ -20,7 +20,6 @@ NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_ROLE_KEY=     # server only, never expose to the browser
 ANTHROPIC_API_KEY=             # server only
-ANTHROPIC_MODEL=claude-sonnet-5-5
 ```
 
 ## 3. Folder structure

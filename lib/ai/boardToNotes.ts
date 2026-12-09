@@ -90,7 +90,9 @@ export async function boardToNotes(input: BoardToNotesInput): Promise<BoardToNot
     throw new FriendlyAIError("notConfigured");
   }
   const client = new Anthropic({ timeout: 55_000, maxRetries: 1 });
-  const model = process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5"; // read on every request
+  // Always Haiku 5.5: cheap and fast, and reads board photos well.
+  // Fixed in code on purpose, so an old ANTHROPIC_MODEL setting on Vercel can't switch it back to Sonnet.
+  const model = "claude-haiku-5-5";
   console.log(`[notes] asking ${model} to read ${input.images.length} photo(s)`);
 
   const content: Anthropic.Beta.BetaContentBlockParam[] = [
@@ -113,9 +115,7 @@ export async function boardToNotes(input: BoardToNotesInput): Promise<BoardToNot
       max_tokens: 16000,
       system: systemPrompt(input),
       output_config: { effort: "medium" }, // good notes, fast enough for a 60s request
-      // If the model declines for safety reasons, the API retries on a suitable fallback model.
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
+      // No `fallbacks` here: Haiku 5.5 has no server-side fallback, so a refusal is handled below.
       messages: [{ role: "user", content }],
     });
   } catch (error) {
