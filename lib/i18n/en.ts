@@ -225,6 +225,8 @@ const en = {
     removePhoto: (n: number) => `Remove photo ${n}`,
     tooMany: (max: number) => `You can add up to ${max} photos per note.`,
     notPhoto: "That file isn't a photo.",
+    pasteHint: "Tip: paste a picture (Ctrl/⌘+V) or drag photos here.",
+    dropHere: "Drop photos to add them",
     tooBig: "One photo is bigger than 30 MB, so it was skipped.",
     readError: "Couldn't read one of the photos. Try taking it again.",
     heic: "This phone saved the photo as HEIC, which the browser can't open. On iPhone: Settings → Camera → Formats → Most Compatible, then try again.",
