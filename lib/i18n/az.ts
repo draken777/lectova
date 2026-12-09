@@ -234,6 +234,8 @@ const az: Dict = {
     removePhoto: (n: number) => `${azOrdinal(n)} şəkli sil`,
     tooMany: (max: number) => `Hər qeydə ən çox ${max} şəkil əlavə edə bilərsiniz.`,
     notPhoto: "Bu fayl şəkil deyil.",
+    pasteHint: "Məsləhət: şəkli yapışdırın (Ctrl/⌘+V) və ya bura sürükləyin.",
+    dropHere: "Əlavə etmək üçün şəkilləri buraxın",
     tooBig: "Şəkillərdən biri 30 MB-dan böyükdür, ona görə buraxıldı.",
     readError: "Şəkillərdən birini oxumaq alınmadı. Yenidən çəkin.",
     heic: "Telefon şəkli HEIC formatında saxlayıb, brauzer onu aça bilmir. iPhone-da: Ayarlar → Kamera → Formatlar → Ən uyğun, sonra yenidən cəhd edin.",

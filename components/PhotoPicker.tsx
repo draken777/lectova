@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MAX_INPUT_BYTES, MAX_PHOTOS, PhotoReadError, compressImage } from "@/lib/image";
 import { errorText } from "@/components/ui";
 import PhotoScan from "@/components/PhotoScan";
@@ -34,8 +34,11 @@ export default function PhotoPicker({ photos, onChange }: Props) {
   const [scan, setScan] = useState<{ url: string; count: number } | null>(null);
   const endScan = useCallback(() => setScan(null), []);
 
-  async function addFiles(list: FileList | null) {
-    if (!list || list.length === 0) return;
+  // Desktop: highlight while image files are dragged over the page.
+  const [dragging, setDragging] = useState(false);
+
+  async function addFiles(list: FileList | File[] | null) {
+    if (!list || list.length === 0 || busy) return;
     setError(null);
     const room = MAX_PHOTOS - photos.length;
     const files = Array.from(list).slice(0, room);
@@ -74,6 +77,60 @@ export default function PhotoPicker({ photos, onChange }: Props) {
     if (added.length > 0) setScan({ url: added[added.length - 1].url, count: photos.length + added.length });
   }
 
+  // Paste (Ctrl/Cmd+V) and drag-and-drop anywhere on the page. Listeners live on window,
+  // so keep a ref to the latest addFiles instead of re-subscribing on every render.
+  const addFilesRef = useRef(addFiles);
+  useEffect(() => {
+    addFilesRef.current = addFiles;
+  });
+  useEffect(() => {
+    const hasFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
+    let depth = 0; // dragenter/dragleave fire for every child element
+
+    function onPaste(e: ClipboardEvent) {
+      const files = Array.from(e.clipboardData?.files ?? []).filter((f) => f.type.startsWith("image/"));
+      if (files.length === 0) return; // plain text: let it paste normally (e.g. into the topic field)
+      e.preventDefault();
+      addFilesRef.current(files);
+    }
+    function onDragEnter(e: DragEvent) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth++;
+      setDragging(true);
+    }
+    function onDragOver(e: DragEvent) {
+      if (!hasFiles(e)) return;
+      e.preventDefault(); // required, or the browser opens the file instead of dropping it
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    }
+    function onDragLeave(e: DragEvent) {
+      if (!hasFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDragging(false);
+    }
+    function onDrop(e: DragEvent) {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDragging(false);
+      addFilesRef.current(Array.from(e.dataTransfer?.files ?? []));
+    }
+
+    window.addEventListener("paste", onPaste);
+    window.addEventListener("dragenter", onDragEnter);
+    window.addEventListener("dragover", onDragOver);
+    window.addEventListener("dragleave", onDragLeave);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("paste", onPaste);
+      window.removeEventListener("dragenter", onDragEnter);
+      window.removeEventListener("dragover", onDragOver);
+      window.removeEventListener("dragleave", onDragLeave);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, []);
+
   function remove(id: string) {
     const p = photos.find((x) => x.id === id);
     if (p) URL.revokeObjectURL(p.url);
@@ -84,6 +141,13 @@ export default function PhotoPicker({ photos, onChange }: Props) {
 
   return (
     <div className="flex flex-col gap-3">
+      {dragging && (
+        <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-brand-600/15 p-6 backdrop-blur-sm">
+          <div className="rounded-3xl border-2 border-dashed border-brand-600 bg-white/90 px-8 py-10 text-center text-lg font-semibold text-brand-600 shadow-float">
+            {full ? t.snap.tooMany(MAX_PHOTOS) : t.snap.dropHere}
+          </div>
+        </div>
+      )}
       {scan && <PhotoScan key={scan.url} url={scan.url} count={scan.count} onDone={endScan} />}
       {/* Opens the back camera directly on phones */}
       <input
@@ -193,6 +257,8 @@ export default function PhotoPicker({ photos, onChange }: Props) {
           </button>
         </>
       )}
+      {/* Only on computers (mouse/trackpad); phones use the camera buttons. */}
+      {!full && <p className="hidden text-center text-xs text-muted pointer-fine:block">{t.snap.pasteHint}</p>}
       {error && <p className={errorText}>{error}</p>}
     </div>
   );
