@@ -40,9 +40,11 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
     if (prevStatus === "processing" && note.status === "ready") setJustFinished(true);
   }
 
-  // Poll while processing.
+  // Poll while processing, e.g. a note that was just snapped and is still being written.
+  // Not while our own "rewrite"/"try again" request is running: the database still holds the
+  // old finished note for a moment, and the poll would show that old version and stop.
   useEffect(() => {
-    if (note.status !== "processing") return;
+    if (note.status !== "processing" || retrying) return;
     const supabase = createClient();
     const timer = setInterval(async () => {
       setNow(Date.now());
@@ -54,7 +56,7 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
       if (data) setNote(data as NoteState);
     }, 2000);
     return () => clearInterval(timer);
-  }, [note.status, noteId]);
+  }, [note.status, noteId, retrying]);
 
   const generate = useCallback(async () => {
     setRetrying(true);
@@ -67,7 +69,15 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ noteId }),
       });
-      if (!res.ok) {
+      if (res.ok) {
+        // The request finishes only after the new notes are saved, so load them now.
+        const { data } = await createClient()
+          .from("notes")
+          .select("status, content_md, topic, error, updated_at")
+          .eq("id", noteId)
+          .maybeSingle();
+        if (data) setNote(data as NoteState);
+      } else {
         const body = (await res.json().catch(() => ({}))) as { error?: string; limit?: boolean };
         if (body.limit && before.content_md) {
           // Daily limit on a finished note: keep showing it, explain why nothing changed.
