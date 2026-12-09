@@ -139,6 +139,20 @@ async function HomeContent() {
     <>
       {header}
 
+      {total > 0 && (
+        <Link
+          href="/search"
+          className="lv-rise -mt-1 flex h-11 items-center gap-2.5 rounded-2xl border border-black/5 bg-white px-3.5 text-[15px] text-muted shadow-card active:bg-black/[0.03]"
+          style={{ animationDelay: "30ms" }}
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+            <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="2" />
+            <path d="M16 16l4 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+          {t.search.homeHint}
+        </Link>
+      )}
+
       {slot && slotClass && (
         <Link
           href={`/snap?classId=${slotClass.id}`}
