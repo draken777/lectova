@@ -11,8 +11,23 @@ export async function GET(request: NextRequest) {
 
   if (code) {
     const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(`${origin}${next}`);
+    const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) {
+      // Google sign-ups come back here with next=/library. If this account has no
+      // classes yet, it hasn't been set up, so show onboarding (semester + classes)
+      // first — the same flow email sign-ups get. Returning users with classes go
+      // straight on.
+      if (next === "/library" && data.user) {
+        const { count, error: countError } = await supabase
+          .from("classes")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", data.user.id);
+        if (!countError && count === 0) {
+          return NextResponse.redirect(`${origin}/onboarding`);
+        }
+      }
+      return NextResponse.redirect(`${origin}${next}`);
+    }
   }
   return NextResponse.redirect(`${origin}/login?error=auth`);
 }
