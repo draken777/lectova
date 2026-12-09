@@ -13,6 +13,8 @@ export const metadata: Metadata = {
   title: "Lectova",
   description: "Snap the whiteboard. Get exam-ready notes, sorted by class and week.",
   openGraph: { siteName: "Lectova", type: "website" },
+  // iPhone: open full-screen (no Safari bars) when started from the home screen.
+  appleWebApp: { capable: true, title: "Lectova", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

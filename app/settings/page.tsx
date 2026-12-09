@@ -3,6 +3,7 @@ import SemesterForm from "@/components/SemesterForm";
 import ScheduleGrid from "@/components/ScheduleGrid";
 import LogoutButton from "@/components/LogoutButton";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
+import InstallRow from "@/components/InstallRow";
 import { card } from "@/components/ui";
 import { getT } from "@/lib/i18n/server";
 
@@ -27,6 +28,10 @@ export default async function SettingsPage() {
         <h2 className={sectionTitle}>{t.settings.schedule}</h2>
         <ScheduleGrid />
         <p className="px-1 text-xs text-muted">{t.settings.scheduleHint}</p>
+      </section>
+      <section className="flex flex-col gap-2">
+        <h2 className={sectionTitle}>{t.install.settingsTitle}</h2>
+        <InstallRow />
       </section>
       <div className="flex justify-center pt-4">
         <LogoutButton />
