@@ -139,7 +139,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
         style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
         {/* Wide screens: a compact group on the right instead of a full-width row. */}
-        <div className="mx-auto flex w-full max-w-2xl gap-2 px-4 pt-3 lg:max-w-6xl lg:justify-end lg:px-8">
+        <div className="mx-auto flex w-full max-w-2xl gap-2 px-4 pt-3 lg:max-w-7xl lg:justify-end lg:px-8">
           <button type="button" className={`${primaryButton} min-w-0 flex-1 px-3 whitespace-nowrap lg:w-44 lg:flex-none`} onClick={pick("share")} disabled={busy}>
             {t.note.share}
           </button>

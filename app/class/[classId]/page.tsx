@@ -28,7 +28,7 @@ export default async function ClassPage({ params }: PageProps<"/class/[classId]"
   return (
     <>
       <TopBar backHref="/library" backLabel={t.classPage.back} nav />
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-2 pb-32 lg:max-w-5xl lg:gap-7 lg:px-8 lg:pt-8">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-2 pb-32 lg:max-w-7xl lg:gap-7 lg:px-8 lg:pt-8">
         <Suspense fallback={<Skeleton rows={4} />}>
           <ClassContent params={params} />
         </Suspense>
@@ -135,8 +135,8 @@ async function ClassContent({ params }: { params: PageProps<"/class/[classId]">[
               </span>
             )}
           </h2>
-          {/* Phones: one list card. Wide screens: a grid of note cards, two per row. */}
-          <ul className="flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-card lg:grid lg:grid-cols-2 lg:gap-3 lg:overflow-visible lg:border-0 lg:bg-transparent lg:shadow-none">
+          {/* Phones: one list card. Wide screens: a grid of note cards, two or three per row. */}
+          <ul className="flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-card lg:grid lg:grid-cols-2 lg:gap-3 lg:overflow-visible xl:grid-cols-3 lg:border-0 lg:bg-transparent lg:shadow-none">
             {items.map((n, i) => (
               <li
                 key={n.id}

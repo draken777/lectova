@@ -66,7 +66,7 @@ export function TopBar({
         <div className="flex min-w-0 flex-1 justify-end">{action}</div>
       </div>
       {nav && (
-        <div className="mx-auto hidden h-16 w-full max-w-6xl items-center gap-4 px-8 lg:flex">
+        <div className="mx-auto hidden h-16 w-full max-w-7xl items-center gap-4 px-8 lg:flex">
           <Link href="/library" aria-label="Lectova" className="shrink-0">
             <Logo gradientId="lectova-logo-wide" />
           </Link>
