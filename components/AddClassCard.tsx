@@ -10,7 +10,8 @@ import Sheet from "@/components/Sheet";
 import { useT } from "@/components/I18nProvider";
 
 /** Dashed "+ Add class" tile on the home grid. Opens a sheet with name, emoji and color. */
-export default function AddClassCard({ classCount, wide }: { classCount: number; wide?: boolean }) {
+/** tileOnDesktop: a wide bar on phones, a class-sized tile in the grid on wide screens. */
+export default function AddClassCard({ classCount, wide, tileOnDesktop }: { classCount: number; wide?: boolean; tileOnDesktop?: boolean }) {
   const t = useT();
   const router = useRouter();
   const fresh = (): ClassDraft => ({
@@ -55,9 +56,9 @@ export default function AddClassCard({ classCount, wide }: { classCount: number;
       <button
         type="button"
         onClick={openSheet}
-        className={`flex w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-brand-200 bg-white/60 font-semibold text-brand-600 transition active:scale-[0.97] ${wide ? "h-14 flex-row" : "h-36"}`}
+        className={`flex w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-brand-200 bg-white/60 font-semibold text-brand-600 transition active:scale-[0.97] ${wide ? "h-14 flex-row" : "h-36"} ${tileOnDesktop ? "lg:h-40 lg:flex-col lg:hover:border-brand-300" : ""}`}
       >
-        <span className={`flex items-center justify-center rounded-xl bg-brand-50 text-2xl leading-none ${wide ? "h-8 w-8 text-xl" : "h-11 w-11"}`}>+</span>
+        <span className={`flex items-center justify-center rounded-xl bg-brand-50 text-2xl leading-none ${wide ? "h-8 w-8 text-xl" : "h-11 w-11"} ${tileOnDesktop ? "lg:h-11 lg:w-11 lg:text-2xl" : ""}`}>+</span>
         {t.classes.addShort}
       </button>
       {open && (

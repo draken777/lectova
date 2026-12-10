@@ -48,7 +48,7 @@ export default async function LibraryPage() {
           </Link>
         }
       />
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-2 pb-32 lg:max-w-6xl lg:px-8 lg:pt-8 lg:pb-16">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-2 pb-32 lg:max-w-7xl lg:px-8 lg:pt-8 lg:pb-16">
         <Suspense
           fallback={
             <>
@@ -78,7 +78,7 @@ async function HomeContent() {
       .from("notes")
       .select("id, topic, status, week_number, taken_at, classes(name, color)")
       .order("taken_at", { ascending: false })
-      .limit(3),
+      .limit(6), // phones show 3, wide screens 6
   ]);
 
   // Greeting, day and week in the student's own timezone.
@@ -198,8 +198,8 @@ async function HomeContent() {
             {recent.map((n, i) => {
               const cls = Array.isArray(n.classes) ? n.classes[0] : n.classes;
               return (
-                <li key={n.id} className={i > 0 ? "border-t border-black/5" : ""}>
-                  <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-black/[0.03] lg:hover:bg-black/[0.02]">
+                <li key={n.id} className={`${i > 0 ? "border-t border-black/5" : ""} ${i >= 3 ? "hidden lg:block" : ""}`}>
+                  <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-black/[0.03] lg:gap-4 lg:px-5 lg:py-4 lg:hover:bg-black/[0.02]">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: cls?.color ?? "#64748b" }} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">
@@ -224,30 +224,30 @@ async function HomeContent() {
         <h2 className="lv-rise px-0.5 text-xs font-bold tracking-[0.08em] text-muted uppercase" style={{ animationDelay: "180ms" }}>
           {t.home.classes}
         </h2>
-        <ul className={`grid grid-cols-2 gap-2.5 ${hasSide ? "xl:grid-cols-3" : "lg:grid-cols-4"}`}>
+        <ul className={`grid grid-cols-2 gap-2.5 lg:gap-4 ${hasSide ? "xl:grid-cols-3" : "lg:grid-cols-4"}`}>
           {classes.map((c, i) => {
             const count = c.notes?.[0]?.count ?? 0;
             return (
               <li key={c.id} className="lv-rise" style={{ animationDelay: `${200 + Math.min(i, 8) * 50}ms` }}>
                 <Link
                   href={`/class/${c.id}`}
-                  className="relative flex h-[72px] items-center gap-2.5 overflow-hidden rounded-2xl px-3 text-white shadow-card transition active:scale-[0.97] lg:h-24 lg:px-4 lg:hover:-translate-y-0.5 lg:hover:shadow-lg"
+                  className="relative flex h-[72px] items-center gap-2.5 overflow-hidden rounded-2xl px-3 text-white shadow-card transition active:scale-[0.97] lg:h-40 lg:flex-col lg:items-start lg:justify-between lg:p-5 lg:hover:-translate-y-0.5 lg:hover:shadow-lg"
                   style={{ background: classGradient(c.color) }}
                 >
                   <span className="pointer-events-none absolute -top-6 -right-6 h-20 w-20 rounded-full bg-white/10" />
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-xl">
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/20 text-xl lg:h-12 lg:w-12 lg:text-2xl">
                     {c.emoji}
                   </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-[15px] leading-snug font-semibold">{c.name}</span>
-                    <span className="block text-xs font-medium text-white/80">{t.common.notesCount(count)}</span>
+                  <span className="min-w-0 lg:w-full">
+                    <span className="block truncate text-[15px] leading-snug font-semibold lg:text-lg">{c.name}</span>
+                    <span className="block text-xs font-medium text-white/80 lg:text-sm">{t.common.notesCount(count)}</span>
                   </span>
                 </Link>
               </li>
             );
           })}
-          <li className="lv-rise col-span-full" style={{ animationDelay: `${200 + Math.min(classes.length, 8) * 50}ms` }}>
-            <AddClassCard classCount={classes.length} wide />
+          <li className="lv-rise col-span-full lg:col-span-1" style={{ animationDelay: `${200 + Math.min(classes.length, 8) * 50}ms` }}>
+            <AddClassCard classCount={classes.length} wide tileOnDesktop />
           </li>
         </ul>
       </section>

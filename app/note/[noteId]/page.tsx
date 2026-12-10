@@ -72,7 +72,7 @@ async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["pa
       {/* Wide screens: the note at a comfortable reading width, board photos in a panel on the right. */}
       <main
         className={`mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-2 pb-32 print:block print:max-w-none print:pb-0 lg:px-8 lg:pt-8 ${
-          urls.length ? "lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-x-10" : "lg:max-w-3xl"
+          urls.length ? "lg:grid lg:max-w-7xl lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-x-12" : "lg:max-w-3xl"
         }`}
       >
       <div className="flex min-w-0 flex-col gap-4">
