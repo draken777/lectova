@@ -33,6 +33,10 @@ const az: Dict = {
   language: {
     appLanguage: "Tətbiqin dili",
     noteLanguage: "Qeydlərin dili",
+    confirmTitle: (name: string) => `Dil dəyişdirilsin: ${name}?`,
+    confirmText: "Bütün tətbiq bu dilə keçəcək. Qeydləriniz olduğu kimi qalır.",
+    confirmButton: "Bəli, keç",
+    switching: "Dil dəyişdirilir…",
   },
   landing: {
     sample: "Real nümunə qeydə bax",
