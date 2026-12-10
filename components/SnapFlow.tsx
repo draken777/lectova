@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, currentUserId } from "@/lib/supabase/client";
 import { autosort, type AutosortSlot } from "@/lib/autosort";
 import { GENERAL_CLASS, isGeneralClass, type ClassRow } from "@/lib/types";
 import { useT } from "@/components/I18nProvider";
@@ -57,9 +57,9 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
     if (photos.length === 0) return setError(t.snap.addPhoto);
     setError(null);
     const supabase = createClient();
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) return setError(t.common.loggedOut);
-    const uid = auth.user.id;
+    const userId = await currentUserId(supabase);
+    if (!userId) return setError(t.common.loggedOut);
+    const uid = userId;
 
     // No class picked: file it under "General" (create that class the first time).
     let targetClassId = classId;

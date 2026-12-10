@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, currentUserId } from "@/lib/supabase/client";
 import type { ClassRow, SlotRow } from "@/lib/types";
 import { errorText, inputClass } from "@/components/ui";
 import TimeSelect from "@/components/TimeSelect";
@@ -53,14 +53,14 @@ export default function ScheduleGrid() {
       return false;
     }
     const supabase = createClient();
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) {
+    const userId = await currentUserId(supabase);
+    if (!userId) {
       setError(t.common.loggedOut);
       return false;
     }
     const { data, error } = await supabase
       .from("class_slots")
-      .insert({ class_id: classId, user_id: auth.user.id, weekday, start_time: start, end_time: end })
+      .insert({ class_id: classId, user_id: userId, weekday, start_time: start, end_time: end })
       .select("id, class_id, weekday, start_time, end_time")
       .single();
     if (error || !data) {

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, currentUserId } from "@/lib/supabase/client";
 import { CLASS_COLORS, CLASS_EMOJIS } from "@/lib/types";
 import { errorText, primaryButton, secondaryButton } from "@/components/ui";
 import ClassFields, { type ClassDraft } from "@/components/ClassFields";
@@ -36,14 +36,14 @@ export default function AddClassCard({ classCount, wide }: { classCount: number;
     setBusy(true);
     setError(null);
     const supabase = createClient();
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) {
+    const userId = await currentUserId(supabase);
+    if (!userId) {
       setBusy(false);
       return setError(t.common.loggedOut);
     }
     const { error } = await supabase
       .from("classes")
-      .insert({ user_id: auth.user.id, name, emoji: draft.emoji, color: draft.color });
+      .insert({ user_id: userId, name, emoji: draft.emoji, color: draft.color });
     setBusy(false);
     if (error) return setError(t.classes.addError);
     setOpen(false);

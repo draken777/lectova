@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import { createClient } from "@/lib/supabase/client";
 import LoadingBoard from "@/components/LoadingBoard";
-import NoteView from "@/components/NoteView";
 import NoteActions, { type NoteMeta } from "@/components/NoteActions";
 import type { ClassRow } from "@/lib/types";
 import { useT } from "@/components/I18nProvider";
@@ -17,12 +17,25 @@ export type NoteState = {
   updated_at: string | null;
 };
 
+// The markdown/formula renderer is big, so the browser only downloads it when the note
+// changes here (just generated, rewritten or edited). Otherwise the server's HTML is shown.
+const NoteView = dynamic(() => import("@/components/NoteView"), {
+  loading: () => <div className="h-64 animate-pulse rounded-2xl bg-black/[0.06]" />,
+});
+
 const STUCK_AFTER_MS = 2 * 60 * 1000; // a processing note older than this probably died
 
 /** Shows the note, polls every 2s while the AI works, and offers "Try again" on failure. */
-type Props = { noteId: string; initial: NoteState; meta: NoteMeta; classes: ClassRow[] };
+type Props = {
+  noteId: string;
+  initial: NoteState;
+  meta: NoteMeta;
+  classes: ClassRow[];
+  /** initial.content_md already rendered on the server. */
+  rendered?: ReactNode;
+};
 
-export default function NoteLive({ noteId, initial, meta, classes }: Props) {
+export default function NoteLive({ noteId, initial, meta, classes, rendered }: Props) {
   const t = useT();
   const [note, setNote] = useState<NoteState>(initial);
   const [editing, setEditing] = useState(false);
@@ -163,7 +176,11 @@ export default function NoteLive({ noteId, initial, meta, classes }: Props) {
         }}
         onRegenerate={generate}
       />
-      <NoteView markdown={note.content_md} hideTitle reveal={justFinished} />
+      {rendered && !justFinished && note.content_md === initial.content_md ? (
+        rendered
+      ) : (
+        <NoteView markdown={note.content_md} hideTitle reveal={justFinished} />
+      )}
     </div>
   );
 }

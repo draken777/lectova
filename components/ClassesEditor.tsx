@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, currentUserId } from "@/lib/supabase/client";
 import { CLASS_COLORS, CLASS_EMOJIS, type ClassRow } from "@/lib/types";
 import { errorText, secondaryButton } from "@/components/ui";
 import ClassFields from "@/components/ClassFields";
@@ -53,14 +53,14 @@ export default function ClassesEditor({ onChange }: Props) {
     setBusy(true);
     setError(null);
     const supabase = createClient();
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) {
+    const userId = await currentUserId(supabase);
+    if (!userId) {
       setBusy(false);
       return setError(t.common.loggedOut);
     }
     const { data, error } = await supabase
       .from("classes")
-      .insert({ user_id: auth.user.id, name: trimmed, emoji, color })
+      .insert({ user_id: userId, name: trimmed, emoji, color })
       .select("id, name, color, emoji")
       .single();
     setBusy(false);

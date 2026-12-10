@@ -16,6 +16,11 @@ export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   if (!isSupabaseConfigured()) return response; // lets the app run before .env.local exists
 
+  // Public pages (landing, shared notes, legal) and API routes don't need the login check,
+  // so skip it: no waiting on Supabase before they start loading. API routes check login themselves.
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/api/") || (isPublic(pathname) && !AUTH_PAGES.includes(pathname))) return response;
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
@@ -36,11 +41,11 @@ export async function updateSession(request: NextRequest) {
   );
 
   // Do not remove: this call refreshes an expired session.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims checks the login token locally (no trip to Supabase) when the project uses
+  // the new signing keys, unlike getUser, which asked Supabase on every single page and click.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims?.sub ? data.claims : null;
 
-  const { pathname } = request.nextUrl;
   const redirectTo = (path: string) => {
     const url = request.nextUrl.clone();
     url.pathname = path;
@@ -50,7 +55,7 @@ export async function updateSession(request: NextRequest) {
     return redirect;
   };
 
-  if (!user && !isPublic(pathname) && !pathname.startsWith("/api/")) return redirectTo("/login");
+  if (!user && !isPublic(pathname)) return redirectTo("/login");
   if (user && AUTH_PAGES.includes(pathname)) return redirectTo("/library");
   return response;
 }

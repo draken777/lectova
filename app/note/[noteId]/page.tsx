@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Skeleton from "@/components/Skeleton";
 import { TopBar } from "@/components/PageShell";
 import NoteLive, { type NoteState } from "@/components/NoteLive";
+import NoteView from "@/components/NoteView";
 import PhotoStrip from "@/components/PhotoStrip";
 import { createClient } from "@/lib/supabase/server";
 import type { ClassRow } from "@/lib/types";
@@ -94,6 +95,7 @@ async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["pa
         noteId={note.id}
         initial={initial}
         classes={(classList ?? []) as ClassRow[]}
+        rendered={note.content_md ? <NoteView markdown={note.content_md} hideTitle /> : undefined}
         meta={{
           id: note.id,
           classId: note.class_id,
