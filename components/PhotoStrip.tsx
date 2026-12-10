@@ -5,7 +5,7 @@ import { useT } from "@/components/I18nProvider";
 
 /** Original board photos, folded into one small line so the note comes first.
  *  Tap the line to show them; tap a photo to open it full size (pinch to zoom). */
-export default function PhotoStrip({ urls }: { urls: string[] }) {
+export default function PhotoStrip({ urls, className = "" }: { urls: string[]; className?: string }) {
   const t = useT();
   const [open, setOpen] = useState(false);
   if (urls.length === 0) return null;
@@ -15,7 +15,7 @@ export default function PhotoStrip({ urls }: { urls: string[] }) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="-ml-1 flex items-center gap-2 self-start rounded-full py-1 pr-2 pl-1 text-[13.5px] font-medium text-muted active:bg-black/5 print:hidden"
+        className={`-ml-1 flex items-center gap-2 self-start rounded-full py-1 pr-2 pl-1 text-[13.5px] font-medium text-muted active:bg-black/5 print:hidden ${className}`}
       >
         <span className="flex">
           {urls.slice(0, 3).map((url, i) => (
@@ -37,7 +37,7 @@ export default function PhotoStrip({ urls }: { urls: string[] }) {
   }
 
   return (
-    <div className="lv-rise -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 print:hidden">
+    <div className={`lv-rise -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 print:hidden ${className}`}>
       {urls.map((url, i) => (
         <a key={url} href={url} target="_blank" rel="noreferrer" className="shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element -- signed Supabase URL */}

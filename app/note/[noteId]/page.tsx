@@ -17,8 +17,8 @@ export default async function NotePage({ params }: PageProps<"/note/[noteId]">) 
     <Suspense
       fallback={
         <>
-          <TopBar backHref="/library" backLabel={t.classPage.back} />
-          <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-2 pb-10">
+          <TopBar backHref="/library" backLabel={t.classPage.back} nav />
+          <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-2 pb-10 lg:max-w-3xl lg:px-8 lg:pt-8">
             <Skeleton rows={3} />
           </main>
         </>
@@ -68,8 +68,14 @@ async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["pa
 
   return (
     <>
-      <TopBar backHref={`/class/${note.class_id}`} backLabel={cls?.name ?? t.common.back} />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-2 pb-32 print:pb-0">
+      <TopBar backHref={`/class/${note.class_id}`} backLabel={cls?.name ?? t.common.back} nav />
+      {/* Wide screens: the note at a comfortable reading width, board photos in a panel on the right. */}
+      <main
+        className={`mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-4 pt-2 pb-32 print:block print:max-w-none print:pb-0 lg:px-8 lg:pt-8 ${
+          urls.length ? "lg:grid lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start lg:gap-x-10" : "lg:max-w-3xl"
+        }`}
+      >
+      <div className="flex min-w-0 flex-col gap-4">
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold">
           {cls && (
@@ -86,11 +92,11 @@ async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["pa
             {new Date(note.taken_at).toLocaleDateString(intlLocale(locale), { weekday: "short", day: "numeric", month: "short" })}
           </span>
         </div>
-        <h1 className="text-[1.6rem] leading-tight font-bold tracking-tight text-ink">
+        <h1 className="text-[1.6rem] leading-tight font-bold tracking-tight text-ink lg:text-[2rem]">
           {note.topic ?? (note.status === "processing" ? t.note.newNote : t.note.untitled)}
         </h1>
       </header>
-      <PhotoStrip urls={urls} />
+      <PhotoStrip urls={urls} className="lg:hidden" />
       <NoteLive
         noteId={note.id}
         initial={initial}
@@ -106,6 +112,23 @@ async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["pa
           shareId: (note as { share_id?: string | null }).share_id ?? null,
         }}
       />
+      </div>
+      {urls.length > 0 && (
+        <aside className="sticky top-24 hidden max-h-[calc(100dvh-8rem)] flex-col gap-3 overflow-y-auto pb-2 print:hidden lg:flex">
+          <h2 className="text-xs font-bold tracking-[0.08em] text-muted uppercase">{t.note.photosCount(urls.length)}</h2>
+          {urls.map((url, i) => (
+            <a key={url} href={url} target="_blank" rel="noreferrer" className="block transition hover:opacity-90">
+              {/* eslint-disable-next-line @next/next/no-img-element -- signed Supabase URL */}
+              <img
+                src={url}
+                alt={t.note.photo(i + 1)}
+                loading="lazy"
+                className="w-full rounded-xl bg-black/5 object-cover shadow-card ring-1 ring-black/5"
+              />
+            </a>
+          ))}
+        </aside>
+      )}
       </main>
     </>
   );

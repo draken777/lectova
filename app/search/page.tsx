@@ -30,8 +30,8 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const q = cleanQuery(typed);
   return (
     <>
-      <TopBar backHref="/library" backLabel={t.auth.home} />
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pt-2 pb-16">
+      <TopBar backHref="/library" backLabel={t.auth.home} nav />
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-4 px-4 pt-2 pb-16 lg:max-w-3xl lg:pt-8">
         <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">{t.search.title}</h1>
         <SearchBox initial={typed} placeholder={t.search.placeholder} clearLabel={t.search.clear} />
         {q ? (

@@ -138,8 +138,9 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
         className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/90 backdrop-blur-md print:hidden"
         style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
-        <div className="mx-auto flex w-full max-w-2xl gap-2 px-4 pt-3">
-          <button type="button" className={`${primaryButton} min-w-0 flex-1 px-3 whitespace-nowrap`} onClick={pick("share")} disabled={busy}>
+        {/* Wide screens: a compact group on the right instead of a full-width row. */}
+        <div className="mx-auto flex w-full max-w-2xl gap-2 px-4 pt-3 lg:max-w-6xl lg:justify-end lg:px-8">
+          <button type="button" className={`${primaryButton} min-w-0 flex-1 px-3 whitespace-nowrap lg:w-44 lg:flex-none`} onClick={pick("share")} disabled={busy}>
             {t.note.share}
           </button>
           <button type="button" className={`${secondaryButton} w-24 shrink-0 px-2 whitespace-nowrap`} onClick={downloadPdf} disabled={busy}>
