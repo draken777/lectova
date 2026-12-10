@@ -24,6 +24,10 @@ const en = {
   language: {
     appLanguage: "App language",
     noteLanguage: "Write the notes in",
+    confirmTitle: (name: string) => `Switch to ${name}?`,
+    confirmText: "The whole app will change to this language. Your notes stay as they are.",
+    confirmButton: "Yes, switch",
+    switching: "Switching language…",
   },
   landing: {
     sample: "See a real example note",

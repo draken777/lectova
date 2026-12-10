@@ -34,6 +34,10 @@ const ru: Dict = {
   language: {
     appLanguage: "Язык приложения",
     noteLanguage: "Язык конспекта",
+    confirmTitle: (name: string) => `Переключить на ${name}?`,
+    confirmText: "Всё приложение перейдёт на этот язык. Ваши конспекты останутся как есть.",
+    confirmButton: "Да, переключить",
+    switching: "Меняем язык…",
   },
   landing: {
     sample: "Посмотреть пример заметки",
