@@ -1,5 +1,5 @@
-"use client";
-
+// No "use client": pages render notes on the server, so phones skip ~600 KB of formula/code
+// JavaScript. NoteLive loads it in the browser only when a note changes on screen.
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";

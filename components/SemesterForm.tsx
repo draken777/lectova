@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, currentUserId } from "@/lib/supabase/client";
 import { errorText, inputClass, primaryButton } from "@/components/ui";
 import { useT } from "@/components/I18nProvider";
 
@@ -39,15 +39,15 @@ export default function SemesterForm({ onSaved, saveLabel }: Props) {
     setError(null);
     setSaved(false);
     const supabase = createClient();
-    const { data: auth } = await supabase.auth.getUser();
-    if (!auth.user) {
+    const userId = await currentUserId(supabase);
+    if (!userId) {
       setSaving(false);
       return setError(t.common.loggedOut);
     }
     const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Baku";
     const { error } = await supabase
       .from("profiles")
-      .upsert({ id: auth.user.id, semester_start: date, timezone });
+      .upsert({ id: userId, semester_start: date, timezone });
     setSaving(false);
     if (error) return setError(t.semester.saveError);
     setSaved(true);

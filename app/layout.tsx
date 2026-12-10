@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import I18nProvider from "@/components/I18nProvider";
+import Loading from "./loading";
 import { getLocale } from "@/lib/i18n/server";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext", "cyrillic"] });
@@ -27,7 +28,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col bg-paper text-ink">
-        <Suspense fallback={null}>
+        {/* A spinner (not a blank page) while the language is read: this is what shows first. */}
+        <Suspense fallback={<Loading />}>
           <WithLocale>{children}</WithLocale>
         </Suspense>
       </body>
