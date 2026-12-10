@@ -170,7 +170,7 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
             className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-paper/90 backdrop-blur-md"
             style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
           >
-            <div className="mx-auto w-full max-w-md px-4 pt-3">
+            <div className="mx-auto w-full max-w-md px-4 pt-3 lg:max-w-xl">
               <button type="button" onClick={makeNotes} disabled={busy} className={`${primaryButton} h-14 w-full text-lg shadow-float`}>
                 {status ?? t.snap.make}
               </button>

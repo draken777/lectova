@@ -28,6 +28,7 @@ export default async function LibraryPage() {
   return (
     <>
       <TopBar
+        nav
         center={<Logo />}
         action={
           <Link
@@ -47,7 +48,7 @@ export default async function LibraryPage() {
           </Link>
         }
       />
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-2 pb-32">
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-2 pb-32 lg:max-w-6xl lg:px-8 lg:pt-8 lg:pb-16">
         <Suspense
           fallback={
             <>
@@ -94,7 +95,7 @@ async function HomeContent() {
   const header = (
     <div className="lv-rise">
       <p className="text-sm text-muted">{kicker}</p>
-      <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight">{greeting}</h1>
+      <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight lg:text-[2.25rem]">{greeting}</h1>
     </div>
   );
 
@@ -125,7 +126,7 @@ async function HomeContent() {
     return (
       <>
         {header}
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-white/70 px-6 py-10 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-white/70 px-6 py-10 text-center lg:mx-auto lg:w-full lg:max-w-lg lg:py-14">
           <span className="text-4xl">📚</span>
           <p className="text-lg font-semibold text-ink">{t.home.noClasses}</p>
           <p className="text-sm text-muted">{t.home.noClassesText}</p>
@@ -136,16 +137,19 @@ async function HomeContent() {
       </>
     );
   }
+  const hasSide = Boolean(slot && slotClass) || recent.length > 0;
   const total = classes.reduce((sum, c) => sum + (c.notes?.[0]?.count ?? 0), 0);
 
   return (
     <>
+      {/* Wide screens: greeting on the left, search on the right. */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
       {header}
 
       {total > 0 && (
         <Link
           href="/search"
-          className="lv-rise -mt-1 flex h-11 items-center gap-2.5 rounded-2xl border border-black/5 bg-white px-3.5 text-[15px] text-muted shadow-card active:bg-black/[0.03]"
+          className="lv-rise flex h-11 lg:w-96 lg:shrink-0 lg:hover:border-brand-200 items-center gap-2.5 rounded-2xl border border-black/5 bg-white px-3.5 text-[15px] text-muted shadow-card active:bg-black/[0.03]"
           style={{ animationDelay: "30ms" }}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -155,6 +159,11 @@ async function HomeContent() {
           {t.search.homeHint}
         </Link>
       )}
+      </div>
+
+      {/* Phones: one column. Wide screens: "on now" + recent on the left, classes on the right. */}
+      <div className={`flex flex-col gap-5 ${hasSide ? "lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:items-start lg:gap-8" : ""}`}>
+      {hasSide && <div className="flex flex-col gap-5">
 
       {slot && slotClass && (
         <Link
@@ -190,7 +199,7 @@ async function HomeContent() {
               const cls = Array.isArray(n.classes) ? n.classes[0] : n.classes;
               return (
                 <li key={n.id} className={i > 0 ? "border-t border-black/5" : ""}>
-                  <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-black/[0.03]">
+                  <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-black/[0.03] lg:hover:bg-black/[0.02]">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: cls?.color ?? "#64748b" }} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">
@@ -209,18 +218,20 @@ async function HomeContent() {
         </section>
       )}
 
+      </div>}
+
       <section className="flex flex-col gap-2">
         <h2 className="lv-rise px-0.5 text-xs font-bold tracking-[0.08em] text-muted uppercase" style={{ animationDelay: "180ms" }}>
           {t.home.classes}
         </h2>
-        <ul className="grid grid-cols-2 gap-2.5">
+        <ul className={`grid grid-cols-2 gap-2.5 ${hasSide ? "xl:grid-cols-3" : "lg:grid-cols-4"}`}>
           {classes.map((c, i) => {
             const count = c.notes?.[0]?.count ?? 0;
             return (
               <li key={c.id} className="lv-rise" style={{ animationDelay: `${200 + Math.min(i, 8) * 50}ms` }}>
                 <Link
                   href={`/class/${c.id}`}
-                  className="relative flex h-[72px] items-center gap-2.5 overflow-hidden rounded-2xl px-3 text-white shadow-card transition active:scale-[0.97]"
+                  className="relative flex h-[72px] items-center gap-2.5 overflow-hidden rounded-2xl px-3 text-white shadow-card transition active:scale-[0.97] lg:h-24 lg:px-4 lg:hover:-translate-y-0.5 lg:hover:shadow-lg"
                   style={{ background: classGradient(c.color) }}
                 >
                   <span className="pointer-events-none absolute -top-6 -right-6 h-20 w-20 rounded-full bg-white/10" />
@@ -235,18 +246,19 @@ async function HomeContent() {
               </li>
             );
           })}
-          <li className="lv-rise col-span-2" style={{ animationDelay: `${200 + Math.min(classes.length, 8) * 50}ms` }}>
+          <li className="lv-rise col-span-full" style={{ animationDelay: `${200 + Math.min(classes.length, 8) * 50}ms` }}>
             <AddClassCard classCount={classes.length} wide />
           </li>
         </ul>
       </section>
 
       {total === 0 && (
-        <div className="flex items-start gap-3 rounded-2xl border border-dashed border-brand-200 bg-brand-50/60 p-4">
+        <div className="flex items-start gap-3 rounded-2xl border border-dashed border-brand-200 bg-brand-50/60 p-4 lg:col-span-full">
           <span className="text-2xl">💡</span>
           <p className="text-sm text-ink/80">{t.home.tip}</p>
         </div>
       )}
+      </div>
     </>
   );
 }

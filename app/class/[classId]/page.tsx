@@ -27,8 +27,8 @@ export default async function ClassPage({ params }: PageProps<"/class/[classId]"
   const t = getDict(await getLocale());
   return (
     <>
-      <TopBar backHref="/library" backLabel={t.classPage.back} />
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-2 pb-32">
+      <TopBar backHref="/library" backLabel={t.classPage.back} nav />
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-5 px-4 pt-2 pb-32 lg:max-w-5xl lg:gap-7 lg:px-8 lg:pt-8">
         <Suspense fallback={<Skeleton rows={4} />}>
           <ClassContent params={params} />
         </Suspense>
@@ -98,7 +98,7 @@ async function ClassContent({ params }: { params: PageProps<"/class/[classId]">[
           {c.emoji}
         </span>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[1.75rem] leading-tight font-bold tracking-tight">{c.name}</h1>
+          <h1 className="truncate text-[1.75rem] leading-tight font-bold tracking-tight lg:text-[2.25rem]">{c.name}</h1>
           <p className="text-sm text-muted">
             {t.common.notesCount(notes.length)}
             {weeks.size > 0 && ` · ${t.common.weeksCount(weeks.size)}`}
@@ -135,10 +135,14 @@ async function ClassContent({ params }: { params: PageProps<"/class/[classId]">[
               </span>
             )}
           </h2>
-          <ul className="flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-card">
+          {/* Phones: one list card. Wide screens: a grid of note cards, two per row. */}
+          <ul className="flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-card lg:grid lg:grid-cols-2 lg:gap-3 lg:overflow-visible lg:border-0 lg:bg-transparent lg:shadow-none">
             {items.map((n, i) => (
-              <li key={n.id} className={i > 0 ? "border-t border-black/5" : ""}>
-                <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-3 py-3 active:bg-black/[0.03]">
+              <li
+                key={n.id}
+                className={`${i > 0 ? "border-t border-black/5" : ""} lg:overflow-hidden lg:rounded-2xl lg:border lg:border-black/5 lg:bg-white lg:shadow-card`}
+              >
+                <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-3 py-3 active:bg-black/[0.03] lg:h-full lg:hover:bg-black/[0.02]">
                   {thumbs.get(n.id) ? (
                     // eslint-disable-next-line @next/next/no-img-element -- signed Supabase URL
                     <img src={thumbs.get(n.id)} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl bg-black/5 object-cover" />

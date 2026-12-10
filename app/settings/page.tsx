@@ -17,7 +17,7 @@ const sectionTitle = "px-1 text-xs font-semibold tracking-wider text-muted upper
 export default async function SettingsPage() {
   const t = await getT();
   return (
-    <PageShell title={t.settings.title} backHref="/library" backLabel={t.settings.back}>
+    <PageShell title={t.settings.title} backHref="/library" backLabel={t.settings.back} nav>
       <section className="flex flex-col gap-2">
         <h2 className={sectionTitle}>{t.language.appLanguage}</h2>
         <LocaleSwitcher />

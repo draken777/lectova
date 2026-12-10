@@ -12,7 +12,7 @@ import { getT } from "@/lib/i18n/server";
 export default async function SnapPage({ searchParams }: PageProps<"/snap">) {
   const t = await getT();
   return (
-    <PageShell title={t.snap.title} backHref="/library" backLabel={t.common.back}>
+    <PageShell title={t.snap.title} backHref="/library" backLabel={t.common.back} nav>
       <Suspense fallback={<Skeleton rows={2} tall />}>
         <SnapLoader searchParams={searchParams} />
       </Suspense>
