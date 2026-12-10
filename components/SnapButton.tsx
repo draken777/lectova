@@ -8,8 +8,10 @@ export default function SnapButton({ classId, label }: { classId?: string; label
       className="pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-4 pb-5"
       style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
     >
+      {/* prefetch: the Snap page (with your classes) is loaded in the background, so the tap opens it at once. */}
       <Link
         href={href}
+        prefetch
         aria-label={label}
         className="pointer-events-auto inline-flex h-14 items-center gap-2.5 rounded-full bg-brand-600 pr-6 pl-5 text-base font-semibold text-white shadow-float transition active:scale-95"
       >

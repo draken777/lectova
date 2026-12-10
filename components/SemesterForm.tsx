@@ -9,18 +9,22 @@ type Props = {
   /** Called after a successful save (onboarding moves to the next step). */
   onSaved?: () => void;
   saveLabel?: string;
+  /** Semester start the server already loaded (Settings): skips the load in the browser. */
+  initialDate?: string | null;
 };
 
 /** Semester start date. Also saves the phone's timezone, used by auto-sort. */
-export default function SemesterForm({ onSaved, saveLabel }: Props) {
+export default function SemesterForm({ onSaved, saveLabel, initialDate }: Props) {
   const t = useT();
-  const [date, setDate] = useState("");
-  const [loading, setLoading] = useState(true);
+  const preloaded = initialDate !== undefined;
+  const [date, setDate] = useState(initialDate ?? "");
+  const [loading, setLoading] = useState(!preloaded);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
+    if (preloaded) return;
     async function load() {
       const supabase = createClient();
       const { data, error } = await supabase.from("profiles").select("semester_start").maybeSingle();

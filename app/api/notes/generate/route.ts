@@ -19,9 +19,9 @@ export async function POST(request: NextRequest) {
 
   const e = (await getT()).errors;
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims checks the login token locally (getUser asked Supabase over the network).
+  const { data: auth } = await supabase.auth.getClaims();
+  const user = auth?.claims?.sub ? { id: auth.claims.sub } : null;
   if (!user) return NextResponse.json({ error: e.loginAgain }, { status: 401 });
 
   // Row-level security means this only finds the note if this user owns it.
@@ -48,7 +48,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: message, limit: true }, { status: 429 });
   }
 
-  await supabase.from("notes").update({ status: "processing", error: null }).eq("id", noteId);
+  const markProcessing = supabase.from("notes").update({ status: "processing", error: null }).eq("id", noteId);
 
   const fail = async (message: string, status = 500) => {
     await supabase.from("notes").update({ status: "failed", error: message }).eq("id", noteId);
@@ -56,23 +56,28 @@ export async function POST(request: NextRequest) {
   };
 
   if (!isAIConfigured()) {
+    await markProcessing;
     return fail(e.notConfigured, 503);
   }
 
   const photos = [...(note.note_photos ?? [])].sort((a, b) => a.position - b.position);
-  if (photos.length === 0) return fail(e.noPhotos, 400);
-  if (photos.length > MAX_PHOTOS) return fail(e.generic, 400); // the app allows 1–5; stops oversized AI calls
+  if (photos.length === 0) return markProcessing.then(() => fail(e.noPhotos, 400));
+  // the app allows 1–5; stops oversized AI calls
+  if (photos.length > MAX_PHOTOS) return markProcessing.then(() => fail(e.generic, 400));
 
-  // Download photos (storage policies only allow the owner's own folder).
-  const images: BoardImage[] = [];
-  for (const p of photos) {
-    const { data: file, error } = await supabase.storage.from("board-photos").download(p.storage_path);
-    if (error || !file) return fail(e.readPhotos);
-    images.push({
-      data: Buffer.from(await file.arrayBuffer()).toString("base64"),
-      mediaType: "image/jpeg",
-    });
-  }
+  // Download all photos at the same time, while the note is marked "processing"
+  // (storage policies only allow the owner's own folder).
+  const [, downloads] = await Promise.all([
+    markProcessing,
+    Promise.all(photos.map((p) => supabase.storage.from("board-photos").download(p.storage_path))),
+  ]);
+  if (downloads.some((d) => d.error || !d.data)) return fail(e.readPhotos);
+  const images: BoardImage[] = await Promise.all(
+    downloads.map(async (d) => ({
+      data: Buffer.from(await d.data!.arrayBuffer()).toString("base64"),
+      mediaType: "image/jpeg" as const,
+    })),
+  );
 
   const classInfo = note.classes as unknown as { name: string } | { name: string }[] | null;
   const className = (Array.isArray(classInfo) ? classInfo[0]?.name : classInfo?.name) ?? "Unknown class";
