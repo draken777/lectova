@@ -18,15 +18,19 @@ export function addMinutes(time: string, minutes: number) {
   return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 }
 
-/** Weekly time slots for each class, e.g. PP1 · Mon 10:00–11:50. */
-export default function ScheduleGrid() {
+/**
+ * Weekly time slots for each class, e.g. PP1 · Mon 10:00–11:50.
+ * initial: data the server already loaded (Settings), so there's no second wait in the browser.
+ */
+export default function ScheduleGrid({ initial }: { initial?: { classes: ClassRow[]; slots: SlotRow[] } }) {
   const t = useT();
-  const [classes, setClasses] = useState<ClassRow[]>([]);
-  const [slots, setSlots] = useState<SlotRow[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [classes, setClasses] = useState<ClassRow[]>(initial?.classes ?? []);
+  const [slots, setSlots] = useState<SlotRow[]>(initial?.slots ?? []);
+  const [loading, setLoading] = useState(!initial);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (initial) return;
     async function load() {
       const supabase = createClient();
       const [c, s] = await Promise.all([

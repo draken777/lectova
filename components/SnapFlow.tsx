@@ -95,17 +95,22 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
       return setError(t.snap.createError);
     }
 
-    const paths: string[] = [];
+    const paths = photos.map((_, i) => `${uid}/${note.id}/${i}.jpg`);
     try {
-      for (let i = 0; i < photos.length; i++) {
-        setStatus(t.snap.uploading(i + 1, photos.length));
-        const path = `${uid}/${note.id}/${i}.jpg`;
-        const { error: upErr } = await supabase.storage
-          .from("board-photos")
-          .upload(path, photos[i].blob, { contentType: "image/jpeg", upsert: true });
-        if (upErr) throw upErr;
-        paths.push(path);
-      }
+      // All photos upload at the same time (was one after another).
+      let done = 0;
+      setStatus(t.snap.uploading(1, photos.length));
+      const results = await Promise.all(
+        photos.map(async (p, i) => {
+          const res = await supabase.storage
+            .from("board-photos")
+            .upload(paths[i], p.blob, { contentType: "image/jpeg", upsert: true });
+          done++;
+          setStatus(t.snap.uploading(Math.min(done + 1, photos.length), photos.length));
+          return res;
+        }),
+      );
+      if (results.some((r) => r.error)) throw new Error("upload failed");
       const { error: rowsErr } = await supabase.from("note_photos").insert(
         paths.map((storage_path, position) => ({ note_id: note.id, user_id: uid, storage_path, position })),
       );

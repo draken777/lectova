@@ -32,6 +32,7 @@ export default async function LibraryPage() {
         action={
           <Link
             href="/settings"
+            prefetch // load Settings in the background so it opens instantly
             aria-label={t.home.settings}
             className="flex h-10 w-10 items-center justify-center rounded-full text-muted active:bg-black/5"
           >
