@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { MAX_WEEK } from "@/lib/autosort";
-import type { ClassRow } from "@/lib/types";
+import type { ClassRow, GroupRow } from "@/lib/types";
 import { errorText, inputClass, primaryButton, secondaryButton } from "@/components/ui";
 import Sheet from "@/components/Sheet";
 import LanguageToggle from "@/components/LanguageToggle";
@@ -19,6 +20,8 @@ export type NoteMeta = {
   photoPaths: string[];
   language: NoteLanguage;
   shareId: string | null;
+  /** The group this note is posted to, if any. */
+  groupId: string | null;
 };
 
 /** 20 random letters/digits: unguessable, works on http too (unlike crypto.randomUUID). */
@@ -27,18 +30,19 @@ function randomShareId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(20)), (b) => chars[b % chars.length]).join("");
 }
 
-type Mode = "menu" | "options" | "rename" | "move" | "language" | "share" | "delete";
+type Mode = "menu" | "options" | "rename" | "move" | "language" | "share" | "group" | "delete";
 
 type Props = {
   note: NoteMeta;
   classes: ClassRow[];
+  groups: GroupRow[];
   onEdit: () => void;
   onRegenerate: () => void;
   busy: boolean;
 };
 
 /** Rename topic, move to another class/week, edit text, regenerate, delete. */
-export default function NoteActions({ note, classes, onEdit, onRegenerate, busy }: Props) {
+export default function NoteActions({ note, classes, groups, onEdit, onRegenerate, busy }: Props) {
   const router = useRouter();
   const t = useT();
   const [mode, setMode] = useState<Mode>("menu");
@@ -46,6 +50,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
   const [classId, setClassId] = useState(note.classId);
   const [week, setWeek] = useState(note.weekNumber);
   const [language, setLanguage] = useState<NoteLanguage>(note.language);
+  const [groupId, setGroupId] = useState(note.groupId ?? "");
   const [shareId, setShareId] = useState<string | null>(note.shareId);
   const [copied, setCopied] = useState(false);
   const shareUrl = shareId && typeof window !== "undefined" ? `${window.location.origin}/s/${shareId}` : "";
@@ -163,6 +168,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
           <div className="-mx-2 -mt-2 flex flex-col divide-y divide-ink/5">
             <button type="button" className={row} onClick={() => { close(); onEdit(); }}>{t.note.edit}</button>
             <button type="button" className={row} onClick={pick("rename")}>{t.note.rename}</button>
+            <button type="button" className={row} onClick={pick("group")}>{t.groups.noteMenu}</button>
             <button type="button" className={row} onClick={pick("move")}>{t.note.moveLong}</button>
             <button type="button" className={row} onClick={pick("language")}>{t.note.languageLong}</button>
             <button type="button" className={row} onClick={() => { close(); onRegenerate(); }}>{t.note.regenerateLong}</button>
@@ -293,6 +299,41 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
               </div>
             </>
           )}
+        </Sheet>
+      )}
+
+      {mode === "group" && (
+        <Sheet title={t.groups.noteTitle} onClose={close}>
+          <p className="-mt-2 text-sm text-muted">{t.groups.noteHelp}</p>
+          {groups.length === 0 ? (
+            <p className="text-sm text-muted">{t.groups.noGroups}</p>
+          ) : (
+            <select aria-label={t.groups.shareWith} value={groupId} onChange={(e) => setGroupId(e.target.value)} className={inputClass}>
+              <option value="">{t.groups.onlyMe}</option>
+              {groups.map((g) => (
+                <option key={g.id} value={g.id}>
+                  👥 {g.name}
+                </option>
+              ))}
+            </select>
+          )}
+          <Link href="/groups" className="text-sm font-semibold text-accent">
+            {t.groups.manage} →
+          </Link>
+          {errorLine}
+          <div className="flex gap-2">
+            <button type="button" className={`${secondaryButton} flex-1`} onClick={close}>
+              {t.common.cancel}
+            </button>
+            <button
+              type="button"
+              className={`${primaryButton} flex-1`}
+              disabled={saving || groups.length === 0}
+              onClick={() => update({ group_id: groupId || null })}
+            >
+              {saving ? t.common.saving : t.common.save}
+            </button>
+          </div>
         </Sheet>
       )}
 

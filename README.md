@@ -54,6 +54,8 @@ The app runs even before `.env.local` is filled in (pages are placeholders for n
 3. **SQL Editor → New query**: paste all of `supabase/schema.sql` → **Run**. This creates the tables,
    row-level security (everyone sees only their own data), the share-link function and the
    private `board-photos` storage bucket with its policies.
+   Already set up before groups existed? Run `supabase/migrations/006_groups.sql` once instead
+   (adds groups with 4-letter join codes and notes shared with a group).
 4. **Authentication → URL Configuration**: Site URL = `http://localhost:3000` for now (your Vercel URL
    after deploying). Add both to **Redirect URLs** as `http://localhost:3000/**` and
    `https://<your-app>.vercel.app/**`.

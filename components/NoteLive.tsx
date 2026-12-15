@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { createClient } from "@/lib/supabase/client";
 import LoadingBoard from "@/components/LoadingBoard";
 import NoteActions, { type NoteMeta } from "@/components/NoteActions";
-import type { ClassRow } from "@/lib/types";
+import type { ClassRow, GroupRow } from "@/lib/types";
 import { useT } from "@/components/I18nProvider";
 import { errorText, primaryButton, secondaryButton } from "@/components/ui";
 
@@ -31,11 +31,13 @@ type Props = {
   initial: NoteState;
   meta: NoteMeta;
   classes: ClassRow[];
+  /** Groups you're in, for "Share with a group". */
+  groups: GroupRow[];
   /** initial.content_md already rendered on the server. */
   rendered?: ReactNode;
 };
 
-export default function NoteLive({ noteId, initial, meta, classes, rendered }: Props) {
+export default function NoteLive({ noteId, initial, meta, classes, groups, rendered }: Props) {
   const t = useT();
   const [note, setNote] = useState<NoteState>(initial);
   const [editing, setEditing] = useState(false);
@@ -169,6 +171,7 @@ export default function NoteLive({ noteId, initial, meta, classes, rendered }: P
       <NoteActions
         note={meta}
         classes={classes}
+        groups={groups}
         busy={retrying}
         onEdit={() => {
           setDraft(note.content_md ?? "");

@@ -28,3 +28,10 @@ export const CLASS_COLORS = [
 export const GENERAL_CLASS = { emoji: "📘", color: "#64748b" } as const;
 export const GENERAL_NAMES = ["General", "Ümumi", "Общее"];
 export const isGeneralClass = (c: { name: string }) => GENERAL_NAMES.includes(c.name);
+
+/** A group the user is in (supabase/migrations/006_groups.sql). */
+export type GroupRow = {
+  id: string;
+  name: string;
+  code: string;
+};

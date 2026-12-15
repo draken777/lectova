@@ -5,11 +5,11 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { createClient, currentUserId } from "@/lib/supabase/client";
 import { autosort, type AutosortSlot } from "@/lib/autosort";
-import { GENERAL_CLASS, isGeneralClass, type ClassRow } from "@/lib/types";
+import { GENERAL_CLASS, isGeneralClass, type ClassRow, type GroupRow } from "@/lib/types";
 import { useT } from "@/components/I18nProvider";
 import PhotoPicker, { type PickedPhoto } from "@/components/PhotoPicker";
 import ClassWeekPicker from "@/components/ClassWeekPicker";
-import { errorText, primaryButton } from "@/components/ui";
+import { card, errorText, primaryButton } from "@/components/ui";
 import type { NoteLanguage } from "@/lib/language";
 
 type Props = {
@@ -21,16 +21,21 @@ type Props = {
   presetClassId?: string;
   /** The language the student picked last time. */
   defaultLanguage: NoteLanguage;
+  /** Groups the student is in; the note can be posted to one of them. */
+  groups: GroupRow[];
+  /** Set when the user started from a group page. */
+  presetGroupId?: string;
 };
 
 /** Snap flow: photos → detected class + week (editable) → upload → note page. */
-export default function SnapFlow({ classes, slots, semesterStart, timezone, presetClassId, defaultLanguage }: Props) {
+export default function SnapFlow({ classes, slots, semesterStart, timezone, presetClassId, defaultLanguage, groups, presetGroupId }: Props) {
   const router = useRouter();
   const t = useT();
   const [photos, setPhotos] = useState<PickedPhoto[]>([]);
   const [manual, setManual] = useState<{ classId: string; weekNumber: number } | null>(null);
   const [topic, setTopic] = useState("");
   const [language, setLanguage] = useState<NoteLanguage>(defaultLanguage);
+  const [groupId, setGroupId] = useState(presetGroupId ?? "");
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,6 +92,7 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
         status: "processing",
         language,
         taken_at: takenAtIso(),
+        ...(groupId ? { group_id: groupId } : {}), // only sent when used: works before the groups migration
       })
       .select("id")
       .single();
@@ -160,6 +166,28 @@ export default function SnapFlow({ classes, slots, semesterStart, timezone, pres
             }}
             onLanguage={setLanguage}
           />
+          {groups.length > 0 && (
+            <label className={`${card} flex items-center gap-3 px-4 py-1`}>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center text-xl" aria-hidden>
+                👥
+              </span>
+              <span className="shrink-0 text-xs text-muted">{t.groups.shareWith}</span>
+              <select
+                value={groupId}
+                onChange={(e) => setGroupId(e.target.value)}
+                disabled={busy}
+                aria-label={t.groups.shareWith}
+                className="h-12 min-w-0 flex-1 bg-transparent text-right font-bold text-ink outline-none"
+              >
+                <option value="">{t.groups.onlyMe}</option>
+                {groups.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           {hint && <p className="-mt-1 px-1 text-center text-xs text-muted">{hint}</p>}
           <Link href="/settings" className="-mt-2 text-center text-xs text-muted/70 underline-offset-2 active:underline">
             {t.snap.wrongClass}
