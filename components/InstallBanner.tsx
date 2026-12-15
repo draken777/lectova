@@ -26,7 +26,7 @@ export default function InstallBanner() {
 
   return (
     <>
-      <div className="lv-rise relative flex items-start gap-3 rounded-2xl border border-brand-100 bg-white p-3.5 shadow-card">
+      <div className="lv-rise relative flex items-start gap-3 rounded-2xl border border-brand-100 bg-surface p-3.5 shadow-card">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/icon-192.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
@@ -43,7 +43,7 @@ export default function InstallBanner() {
             <button
               type="button"
               onClick={dismiss}
-              className="h-9 rounded-full px-3 text-sm font-medium text-muted active:bg-black/5"
+              className="h-9 rounded-full px-3 text-sm font-medium text-muted active:bg-ink/5"
             >
               {t.later}
             </button>

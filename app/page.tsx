@@ -15,7 +15,7 @@ export default async function LandingPage() {
       <div className="flex items-center justify-between gap-2">
         <Logo />
         <div className="flex items-center gap-1">
-          <Link href="/login" className="rounded-full px-3 py-2 text-[15px] font-semibold text-brand-600 active:bg-brand-50">
+          <Link href="/login" className="rounded-full px-3 py-2 text-[15px] font-semibold text-accent active:bg-brand-50">
             {t.login}
           </Link>
           <LocaleSwitcher compact />
@@ -28,7 +28,7 @@ export default async function LandingPage() {
         <h1 className="text-[2.15rem] leading-[1.08] font-extrabold tracking-tight text-ink lg:text-[3.5rem]">
           {t.titleA}
           <br />
-          <span className="text-brand-600">{t.titleB}</span>
+          <span className="text-accent">{t.titleB}</span>
         </h1>
         <p className="text-[16.5px] text-muted lg:max-w-md lg:text-xl">{t.subtitle}</p>
         <Link href="/signup" className={`${primaryButton} mt-2 h-14 text-lg shadow-float lg:mt-4 lg:self-start lg:px-10`}>
@@ -50,8 +50,8 @@ export default async function LandingPage() {
         <span className="shrink-0 text-xl font-bold text-brand-500" aria-hidden>
           →
         </span>
-        <div className="min-w-0 flex-1 rotate-[1.5deg] rounded-2xl border border-black/5 bg-white p-3 shadow-card">
-          <p className="text-[9.5px] font-bold tracking-[0.08em] text-brand-600 uppercase">{t.demoLabel}</p>
+        <div className="min-w-0 flex-1 rotate-[1.5deg] rounded-2xl border border-ink/5 bg-surface p-3 shadow-card">
+          <p className="text-[9.5px] font-bold tracking-[0.08em] text-accent uppercase">{t.demoLabel}</p>
           <p className="mt-0.5 text-[14px] leading-tight font-bold text-ink">{t.demoTitle}</p>
           <p className="my-2 text-center font-serif text-[17px] text-ink italic">F = m · a</p>
           <ul className="list-disc pl-4 text-[11.5px] leading-snug text-ink/80">
@@ -62,7 +62,7 @@ export default async function LandingPage() {
       </figure>
 
       {sampleId && (
-        <Link href={`/s/${encodeURIComponent(sampleId)}`} className="-mt-1 text-center text-[15px] font-semibold text-brand-600 lg:mt-8">
+        <Link href={`/s/${encodeURIComponent(sampleId)}`} className="-mt-1 text-center text-[15px] font-semibold text-accent lg:mt-8">
           👀 {t.sample} ›
         </Link>
       )}
@@ -72,7 +72,7 @@ export default async function LandingPage() {
       <ol className="grid grid-cols-3 gap-2 text-center lg:mx-auto lg:w-full lg:max-w-3xl lg:gap-8">
         {steps.map((s, i) => (
           <li key={s} className="flex flex-col items-center gap-1">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-sm font-extrabold text-brand-600">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-sm font-extrabold text-accent">
               {i + 1}
             </span>
             <span className="text-[13px] leading-tight font-semibold text-ink lg:text-[15px]">{s}</span>

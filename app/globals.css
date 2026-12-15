@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* dark:… utilities follow <html data-theme="dark"> (set by the theme script), not just the phone setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -20,8 +23,68 @@
   --color-brand-500: #6d5df0;
   --color-brand-600: #5a48dc;
   --color-brand-700: #4936bf;
+  /* Card / sheet / input background, and brand-coloured text (lighter in dark mode so it stays readable). */
+  --color-surface: #ffffff;
+  --color-accent: #5a48dc;
+  --color-accent-strong: #4936bf;
   --shadow-card: 0 1px 2px rgb(25 24 39 / 0.04), 0 8px 24px -12px rgb(25 24 39 / 0.14);
   --shadow-float: 0 10px 30px -8px rgb(90 72 220 / 0.55);
+}
+
+/* ── Dark mode ──
+   <html data-theme="dark"> is set before the first paint by the script in app/layout.tsx
+   (from the choice in Settings, or the phone's setting when that is "System").
+   Same token names, night values; utilities like bg-paper / text-ink / bg-red-50 just follow.
+   Printing (Download PDF) always uses the light values. */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-paper: #121219;
+    --color-surface: #1c1b26;
+    --color-ink: #ecebf3;
+    --color-muted: #9d9cad;
+    --color-line: #2c2b39;
+    --color-accent: #a397ff;
+    --color-accent-strong: #bdb4ff;
+    --color-brand-50: #211e38;
+    --color-brand-100: #2a2550;
+    --color-brand-200: #3d3573;
+    --color-brand-300: #5b4fb0;
+    --color-red-50: #2b1416;
+    --color-red-100: #45191d;
+    --color-red-600: #f0525a;
+    --color-red-700: #fca5a5;
+    --color-red-800: #fecaca;
+    --color-amber-50: #2a210d;
+    --color-amber-100: #3b2d10;
+    --color-amber-200: #5c4516;
+    --color-amber-800: #fcd34d;
+    --color-amber-900: #fde68a;
+    --color-green-50: #0e2619;
+    --color-green-100: #173b27;
+    --color-green-700: #6ee7a0;
+    --color-green-800: #a7f3c4;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  }
+  /* Code blocks and tables in notes (highlight.js "github" colours are for light backgrounds). */
+  [data-theme="dark"] .note-md code { background: #2a2937; }
+  [data-theme="dark"] .note-md pre { background: #15141d; border-color: #2c2b39; }
+  [data-theme="dark"] .note-md th, [data-theme="dark"] .note-md td { border-color: #2c2b39; }
+  [data-theme="dark"] .note-md th { background: #23222f; }
+  [data-theme="dark"] .note-md blockquote { color: #b4b3c4; }
+  [data-theme="dark"] .hljs { color: #e6edf3; background: transparent; }
+  [data-theme="dark"] :is(.hljs-doctag, .hljs-keyword, .hljs-meta .hljs-keyword, .hljs-template-tag, .hljs-template-variable, .hljs-type, .hljs-variable.language_) { color: #ff7b72; }
+  [data-theme="dark"] :is(.hljs-title, .hljs-title.class_, .hljs-title.class_.inherited__, .hljs-title.function_) { color: #d2a8ff; }
+  [data-theme="dark"] :is(.hljs-attr, .hljs-attribute, .hljs-literal, .hljs-meta, .hljs-number, .hljs-operator, .hljs-variable, .hljs-selector-attr, .hljs-selector-class, .hljs-selector-id) { color: #79c0ff; }
+  [data-theme="dark"] :is(.hljs-regexp, .hljs-string, .hljs-meta .hljs-string) { color: #a5d6ff; }
+  [data-theme="dark"] :is(.hljs-built_in, .hljs-symbol) { color: #ffa657; }
+  [data-theme="dark"] :is(.hljs-comment, .hljs-code, .hljs-formula) { color: #8b949e; }
+  [data-theme="dark"] :is(.hljs-name, .hljs-quote, .hljs-selector-tag, .hljs-selector-pseudo) { color: #7ee787; }
+  [data-theme="dark"] .hljs-subst { color: #e6edf3; }
+  [data-theme="dark"] .hljs-section { color: #1f6feb; }
+  [data-theme="dark"] .hljs-bullet { color: #f2cc60; }
+  [data-theme="dark"] .hljs-addition { color: #aff5b4; background-color: #033a16; }
+  [data-theme="dark"] .hljs-deletion { color: #ffdcd7; background-color: #67060c; }
 }
 
 html { -webkit-tap-highlight-color: transparent; }
@@ -32,7 +95,7 @@ button, a { touch-action: manipulation; }
 /* Note typography (markdown from the AI) */
 .note-md { font-size: 1.0625rem; line-height: 1.7; overflow-wrap: anywhere; color: var(--color-ink); }
 .note-md h1 { font-size: 1.6rem; font-weight: 750; letter-spacing: -0.02em; margin: 0 0 1rem; line-height: 1.2; }
-.note-md h2 { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-brand-600); margin: 2rem 0 0.6rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); }
+.note-md h2 { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-accent); margin: 2rem 0 0.6rem; padding-top: 1.25rem; border-top: 1px solid var(--color-line); }
 .note-md h1 + h2 { border-top: 0; padding-top: 0; margin-top: 0.5rem; }
 .note-md h3 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; margin: 1.4rem 0 0.4rem; }
 .note-md p { margin: 0.5rem 0; }

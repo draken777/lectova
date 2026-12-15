@@ -5,6 +5,7 @@ import "./globals.css";
 import I18nProvider from "@/components/I18nProvider";
 import Loading from "./loading";
 import { getLocale } from "@/lib/i18n/server";
+import { THEME_COLORS, themeScript } from "@/lib/theme";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-ext", "cyrillic"] });
 // Mono is only used for code in notes, so don't make every page download it up front.
@@ -22,12 +23,20 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f6f5f1",
+  // Two tags so the status bar matches the phone's light/dark setting; the theme script updates both.
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        {/* Dark mode before the first paint (no white flash). suppressHydrationWarning: it adds data-theme to <html>. */}
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="flex min-h-full flex-col bg-paper text-ink">
         {/* A spinner (not a blank page) while the language is read: this is what shows first. */}
         <Suspense fallback={<Loading />}>

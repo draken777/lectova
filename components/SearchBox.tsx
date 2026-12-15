@@ -54,7 +54,7 @@ export default function SearchBox({ initial, placeholder, clearLabel }: { initia
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(() => go(q), 350);
         }}
-        className="h-12 w-full rounded-2xl border border-black/10 bg-white pr-11 pl-11 text-base shadow-card placeholder:text-muted/80 focus:border-brand-500 focus-visible:outline-none focus:ring-2 focus:ring-brand-100 [&::-webkit-search-cancel-button]:hidden"
+        className="h-12 w-full rounded-2xl border border-ink/10 bg-surface pr-11 pl-11 text-base shadow-card placeholder:text-muted/80 focus:border-brand-500 focus-visible:outline-none focus:ring-2 focus:ring-brand-100 [&::-webkit-search-cancel-button]:hidden"
       />
       {pending ? (
         <span className="absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" aria-hidden />
@@ -68,7 +68,7 @@ export default function SearchBox({ initial, placeholder, clearLabel }: { initia
               go("");
               inputRef.current?.focus();
             }}
-            className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted active:bg-black/5"
+            className="absolute top-1/2 right-1.5 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted active:bg-ink/5"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>
               <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />

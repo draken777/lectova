@@ -13,7 +13,7 @@ export default function LanguageToggle({
   disabled?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label="Note language" className="grid grid-cols-3 gap-1 rounded-xl bg-black/[0.05] p-1">
+    <div role="radiogroup" aria-label="Note language" className="grid grid-cols-3 gap-1 rounded-xl bg-ink/[0.05] p-1">
       {NOTE_LANGUAGES.map((l) => (
         <button
           key={l.code}
@@ -23,7 +23,7 @@ export default function LanguageToggle({
           disabled={disabled}
           onClick={() => onChange(l.code)}
           className={`h-10 rounded-lg text-sm font-semibold transition disabled:opacity-60 ${
-            value === l.code ? "bg-white text-ink shadow-sm" : "text-muted"
+            value === l.code ? "bg-surface text-ink shadow-sm dark:bg-ink/15" : "text-muted"
           }`}
         >
           {l.label}

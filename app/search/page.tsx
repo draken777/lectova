@@ -41,7 +41,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         ) : typed.trim() ? (
           <p className="px-1 text-sm text-muted">{t.search.tooShort}</p>
         ) : (
-          <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-brand-200 bg-white/70 px-6 py-10 text-center">
+          <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-brand-200 bg-surface/70 px-6 py-10 text-center">
             <span className="text-4xl" aria-hidden>🔎</span>
             <p className="text-[15px] font-semibold text-ink">{t.search.intro}</p>
             <p className="text-sm text-muted">{t.search.examples}</p>
@@ -78,7 +78,7 @@ async function Results({ q }: { q: string }) {
 
   if (hits.length === 0) {
     return (
-      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-black/15 bg-white/60 px-6 py-10 text-center">
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-ink/15 bg-surface/60 px-6 py-10 text-center">
         <span className="text-4xl" aria-hidden>🤷</span>
         <p className="font-semibold break-words text-ink">{t.search.none(q)}</p>
         <p className="text-sm text-muted">{t.search.noneTip}</p>
@@ -91,14 +91,14 @@ async function Results({ q }: { q: string }) {
   return (
     <section className="flex flex-col gap-2">
       <h2 className="px-0.5 text-xs font-bold tracking-[0.08em] text-muted uppercase">{t.search.results(hits.length)}</h2>
-      <ul className="flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-card">
+      <ul className="flex flex-col overflow-hidden rounded-2xl border border-ink/5 bg-surface shadow-card">
         {hits.map((n, i) => {
           const cls = Array.isArray(n.classes) ? n.classes[0] : n.classes;
           const topic = n.topic || t.classPage.untitled;
           const piece = snippet(n.content_md, q) ?? previewText(n.content_md, 140);
           return (
-            <li key={n.id} className={i > 0 ? "border-t border-black/5" : ""}>
-              <Link href={`/note/${n.id}`} className="flex items-start gap-3 px-4 py-3 active:bg-black/[0.03]">
+            <li key={n.id} className={i > 0 ? "border-t border-ink/5" : ""}>
+              <Link href={`/note/${n.id}`} className="flex items-start gap-3 px-4 py-3 active:bg-ink/[0.03]">
                 <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: cls?.color ?? "#64748b" }} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">
@@ -127,7 +127,7 @@ function Marked({ text, q }: { text: string; q: string }) {
     <>
       {highlight(text, q).map((s, i) =>
         s.hit ? (
-          <mark key={i} className="rounded-sm bg-brand-100 text-brand-700">
+          <mark key={i} className="rounded-sm bg-brand-100 text-accent-strong">
             {s.text}
           </mark>
         ) : (

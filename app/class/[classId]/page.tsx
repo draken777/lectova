@@ -114,7 +114,7 @@ async function ClassContent({ params }: { params: PageProps<"/class/[classId]">[
       )}
 
       {notes.length === 0 && !notesRes.error && (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-black/15 bg-white/60 px-6 py-10 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-ink/15 bg-surface/60 px-6 py-10 text-center">
           <span className="text-5xl">📸</span>
           <p className="text-lg font-semibold">{t.classPage.empty}</p>
           <p className="max-w-[16rem] text-sm text-muted">
@@ -130,22 +130,22 @@ async function ClassContent({ params }: { params: PageProps<"/class/[classId]">[
             {t.common.week(week)}
             {weekRange(week) && <span className="font-semibold tracking-normal text-muted/60 normal-case">· {weekRange(week)}</span>}
             {week === thisWeek && (
-              <span className="ml-auto rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] tracking-[0.04em] text-brand-600">
+              <span className="ml-auto rounded-full bg-brand-50 px-2 py-0.5 text-[10.5px] tracking-[0.04em] text-accent">
                 {t.classPage.thisWeek}
               </span>
             )}
           </h2>
           {/* Phones: one list card. Wide screens: a grid of note cards, two or three per row. */}
-          <ul className="flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-card lg:grid lg:grid-cols-2 lg:gap-3 lg:overflow-visible xl:grid-cols-3 lg:border-0 lg:bg-transparent lg:shadow-none">
+          <ul className="flex flex-col overflow-hidden rounded-2xl border border-ink/5 bg-surface shadow-card lg:grid lg:grid-cols-2 lg:gap-3 lg:overflow-visible xl:grid-cols-3 lg:border-0 lg:bg-transparent lg:shadow-none">
             {items.map((n, i) => (
               <li
                 key={n.id}
-                className={`${i > 0 ? "border-t border-black/5" : ""} lg:overflow-hidden lg:rounded-2xl lg:border lg:border-black/5 lg:bg-white lg:shadow-card`}
+                className={`${i > 0 ? "border-t border-ink/5" : ""} lg:overflow-hidden lg:rounded-2xl lg:border lg:border-ink/5 lg:bg-surface lg:shadow-card`}
               >
-                <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-3 py-3 active:bg-black/[0.03] lg:h-full lg:hover:bg-black/[0.02]">
+                <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-3 py-3 active:bg-ink/[0.03] lg:h-full lg:hover:bg-ink/[0.02]">
                   {thumbs.get(n.id) ? (
                     // eslint-disable-next-line @next/next/no-img-element -- signed Supabase URL
-                    <img src={thumbs.get(n.id)} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl bg-black/5 object-cover" />
+                    <img src={thumbs.get(n.id)} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl bg-ink/5 object-cover" />
                   ) : (
                     <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-board text-xl" aria-hidden>
                       📝
@@ -175,7 +175,7 @@ async function ClassContent({ params }: { params: PageProps<"/class/[classId]">[
                   {n.status === "failed" && (
                     <span className="rounded-full bg-red-100 px-2.5 py-1 text-xs font-medium text-red-700">{t.classPage.failed}</span>
                   )}
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden className="text-black/25">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden className="text-ink/25">
                     <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </Link>

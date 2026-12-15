@@ -87,7 +87,7 @@ async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["pa
               {cls.name}
             </span>
           )}
-          <span className="rounded-full bg-black/[0.05] px-2.5 py-1 text-muted">
+          <span className="rounded-full bg-ink/[0.05] px-2.5 py-1 text-muted">
             {t.common.week(note.week_number)} ·{" "}
             {new Date(note.taken_at).toLocaleDateString(intlLocale(locale), { weekday: "short", day: "numeric", month: "short" })}
           </span>
@@ -123,7 +123,7 @@ async function NoteContent({ params }: { params: PageProps<"/note/[noteId]">["pa
                 src={url}
                 alt={t.note.photo(i + 1)}
                 loading="lazy"
-                className="w-full rounded-xl bg-black/5 object-cover shadow-card ring-1 ring-black/5"
+                className="w-full rounded-xl bg-ink/5 object-cover shadow-card ring-1 ring-ink/5"
               />
             </a>
           ))}

@@ -25,10 +25,10 @@ export default function Sheet({ title, onClose, children }: Props) {
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal aria-label={title}>
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/40" />
       <div
-        className="relative flex max-h-[90dvh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-3xl bg-white p-5 shadow-float sm:rounded-3xl"
+        className="relative flex max-h-[90dvh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-3xl bg-surface p-5 shadow-float sm:rounded-3xl"
         style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
       >
-        <div className="mx-auto -mt-2 h-1.5 w-10 rounded-full bg-black/10 sm:hidden" aria-hidden />
+        <div className="mx-auto -mt-2 h-1.5 w-10 rounded-full bg-ink/10 sm:hidden" aria-hidden />
         <h2 className="text-lg font-bold text-ink">{title}</h2>
         {children}
       </div>

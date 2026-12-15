@@ -27,7 +27,7 @@ export default function AuthForm({ mode, action }: Props) {
       <div className={`${card} flex flex-col gap-4 p-5`}>
       <GoogleButton />
       <div className="flex items-center gap-3 text-xs text-muted/70">
-        <span className="h-px flex-1 bg-black/[0.08]" /> {t.auth.or} <span className="h-px flex-1 bg-black/[0.08]" />
+        <span className="h-px flex-1 bg-ink/[0.08]" /> {t.auth.or} <span className="h-px flex-1 bg-ink/[0.08]" />
       </div>
       <form action={formAction} className="flex flex-col gap-3">
         <label className={`${label} flex flex-col gap-1.5`}>
@@ -63,7 +63,7 @@ export default function AuthForm({ mode, action }: Props) {
       </div>
       <p className="text-center text-sm text-muted">
         {isLogin ? t.auth.newHere : t.auth.haveAccount}
-        <Link href={isLogin ? "/signup" : "/login"} className="font-semibold text-brand-600">
+        <Link href={isLogin ? "/signup" : "/login"} className="font-semibold text-accent">
           {isLogin ? t.auth.createAccount : t.auth.loginButton}
         </Link>
       </p>

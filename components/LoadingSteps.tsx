@@ -31,7 +31,7 @@ export default function LoadingSteps() {
             >
               {done ? "✓" : current ? <span className="lv-step-spin h-3 w-3 rounded-full border-2 border-brand-500 border-t-transparent" /> : null}
             </span>
-            <span className={done ? "text-muted line-through decoration-black/20" : current ? "font-semibold text-ink" : "text-muted/70"}>
+            <span className={done ? "text-muted line-through decoration-ink/20" : current ? "font-semibold text-ink" : "text-muted/70"}>
               {step}
             </span>
           </li>

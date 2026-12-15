@@ -143,7 +143,7 @@ export default function PhotoPicker({ photos, onChange }: Props) {
     <div className="flex flex-col gap-3">
       {dragging && (
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-brand-600/15 p-6 backdrop-blur-sm">
-          <div className="rounded-3xl border-2 border-dashed border-brand-600 bg-white/90 px-8 py-10 text-center text-lg font-semibold text-brand-600 shadow-float">
+          <div className="rounded-3xl border-2 border-dashed border-brand-600 bg-surface/90 px-8 py-10 text-center text-lg font-semibold text-accent shadow-float">
             {full ? t.snap.tooMany(MAX_PHOTOS) : t.snap.dropHere}
           </div>
         </div>
@@ -177,7 +177,7 @@ export default function PhotoPicker({ photos, onChange }: Props) {
         <>
           <div className="grid grid-cols-3 gap-2">
             {photos.map((p, i) => (
-              <div key={p.id} className="lv-photo-in relative aspect-square overflow-hidden rounded-2xl bg-black/[0.07] shadow-card ring-1 ring-black/5">
+              <div key={p.id} className="lv-photo-in relative aspect-square overflow-hidden rounded-2xl bg-ink/[0.07] shadow-card ring-1 ring-ink/5">
                 {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview */}
                 <img src={p.url} alt={t.snap.photo(i + 1)} className="h-full w-full object-cover" />
                 <button
@@ -195,7 +195,7 @@ export default function PhotoPicker({ photos, onChange }: Props) {
                 type="button"
                 onClick={() => cameraRef.current?.click()}
                 disabled={busy}
-                className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-brand-200 bg-white/70 px-1 text-center text-[13px] leading-tight font-semibold text-brand-600 transition active:scale-[0.97] disabled:opacity-60"
+                className="flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-brand-200 bg-surface/70 px-1 text-center text-[13px] leading-tight font-semibold text-accent transition active:scale-[0.97] disabled:opacity-60"
               >
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden>
             <path
@@ -214,7 +214,7 @@ export default function PhotoPicker({ photos, onChange }: Props) {
             {!full && (
               <>
                 {" · "}
-                <button type="button" onClick={() => galleryRef.current?.click()} disabled={busy} className="font-semibold text-brand-600 disabled:opacity-60">
+                <button type="button" onClick={() => galleryRef.current?.click()} disabled={busy} className="font-semibold text-accent disabled:opacity-60">
                   {t.snap.orGallery}
                 </button>
               </>
@@ -246,7 +246,7 @@ export default function PhotoPicker({ photos, onChange }: Props) {
             type="button"
             onClick={() => galleryRef.current?.click()}
             disabled={busy}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-black/10 bg-white font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
+            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-ink/10 bg-surface font-semibold text-ink transition active:scale-[0.98] disabled:opacity-60"
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
               <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
