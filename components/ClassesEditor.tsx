@@ -90,7 +90,7 @@ export default function ClassesEditor({ onChange }: Props) {
           {classes.map((c) => (
             <li
               key={c.id}
-              className="flex items-center gap-3 rounded-2xl border border-black/5 bg-white p-3 shadow-card"
+              className="flex items-center gap-3 rounded-2xl border border-ink/5 bg-surface p-3 shadow-card"
             >
               <span
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl"
@@ -111,7 +111,7 @@ export default function ClassesEditor({ onChange }: Props) {
         </ul>
       )}
 
-      <form onSubmit={addClass} className="flex flex-col gap-3 rounded-2xl border border-dashed border-black/15 bg-white/60 p-4">
+      <form onSubmit={addClass} className="flex flex-col gap-3 rounded-2xl border border-dashed border-ink/15 bg-surface/60 p-4">
         <ClassFields value={{ name, emoji, color }} onChange={(d) => { setName(d.name); setEmoji(d.emoji); setColor(d.color); }} />
         <button type="submit" disabled={busy} className={secondaryButton}>
           {busy ? t.common.adding : t.classes.add}

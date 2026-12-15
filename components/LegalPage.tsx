@@ -25,7 +25,7 @@ export default async function LegalPage({ docs }: { docs: Record<Locale, LegalDo
   return (
     <>
       <TopBar backHref="/" backLabel={getDict(locale).auth.home} action={<LocaleSwitcher compact />} />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-5 pt-2 pb-12 text-[15px] leading-relaxed text-ink/90 [&_h2]:mt-4 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-ink [&_li]:ml-5 [&_li]:list-disc [&_a]:font-semibold [&_a]:text-brand-600">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 px-5 pt-2 pb-12 text-[15px] leading-relaxed text-ink/90 [&_h2]:mt-4 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-ink [&_li]:ml-5 [&_li]:list-disc [&_a]:font-semibold [&_a]:text-accent">
         <h1 className="text-[1.75rem] leading-tight font-bold tracking-tight text-ink">{doc.title}</h1>
         <p className="text-sm text-muted">
           {doc.updated}: {LEGAL_DATE[locale]}

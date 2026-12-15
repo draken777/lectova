@@ -32,9 +32,9 @@ export default function StudyTips() {
         setTaps((n) => n + 1);
       }}
       aria-label={t.note.tipNext}
-      className="mt-7 w-full max-w-xs rounded-2xl border border-black/5 bg-white p-4 text-left shadow-card transition active:scale-[0.98]"
+      className="mt-7 w-full max-w-xs rounded-2xl border border-ink/5 bg-surface p-4 text-left shadow-card transition active:scale-[0.98]"
     >
-      <span className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-brand-600">
+      <span className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-accent">
         {t.note.tipLabel}
         <span className="font-semibold normal-case tracking-normal text-muted">{t.note.tipNext} →</span>
       </span>

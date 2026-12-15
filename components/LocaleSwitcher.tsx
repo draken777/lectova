@@ -38,7 +38,7 @@ export default function LocaleSwitcher({ compact = false }: { compact?: boolean 
         role="radiogroup"
         aria-label="Language"
         aria-busy={pending}
-        className={`grid grid-cols-3 gap-1 rounded-xl bg-black/[0.05] p-1 ${compact ? "w-[8.5rem]" : ""}`}
+        className={`grid grid-cols-3 gap-1 rounded-xl bg-ink/[0.05] p-1 ${compact ? "w-[8.5rem]" : ""}`}
       >
         {LOCALES.map((l) => (
           <button
@@ -49,7 +49,7 @@ export default function LocaleSwitcher({ compact = false }: { compact?: boolean 
             disabled={pending}
             onClick={() => pick(l.code)}
             className={`rounded-lg font-semibold transition disabled:opacity-60 ${compact ? "h-8 text-xs" : "h-10 text-sm"} ${
-              locale === l.code ? "bg-white text-ink shadow-sm" : "text-muted"
+              locale === l.code ? "bg-surface text-ink shadow-sm dark:bg-ink/15" : "text-muted"
             }`}
           >
             {compact ? l.short : l.label}
@@ -73,7 +73,7 @@ export default function LocaleSwitcher({ compact = false }: { compact?: boolean 
 
       {pending && (
         <div
-          className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-white/80 backdrop-blur-sm"
+          className="fixed inset-0 z-[60] flex flex-col items-center justify-center gap-3 bg-surface/80 backdrop-blur-sm"
           role="status"
           aria-live="polite"
         >

@@ -35,7 +35,7 @@ export default async function LibraryPage() {
             href="/settings"
             prefetch // load Settings in the background so it opens instantly
             aria-label={t.home.settings}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-muted active:bg-black/5"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-muted active:bg-ink/5"
           >
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
               <path
@@ -52,7 +52,7 @@ export default async function LibraryPage() {
         <Suspense
           fallback={
             <>
-              <div className="h-16 w-2/3 animate-pulse rounded-2xl bg-black/[0.06]" />
+              <div className="h-16 w-2/3 animate-pulse rounded-2xl bg-ink/[0.06]" />
               <Skeleton rows={4} />
             </>
           }
@@ -126,7 +126,7 @@ async function HomeContent() {
     return (
       <>
         {header}
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-white/70 px-6 py-10 text-center lg:mx-auto lg:w-full lg:max-w-lg lg:py-14">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-brand-200 bg-surface/70 px-6 py-10 text-center lg:mx-auto lg:w-full lg:max-w-lg lg:py-14">
           <span className="text-4xl">📚</span>
           <p className="text-lg font-semibold text-ink">{t.home.noClasses}</p>
           <p className="text-sm text-muted">{t.home.noClassesText}</p>
@@ -149,7 +149,7 @@ async function HomeContent() {
       {total > 0 && (
         <Link
           href="/search"
-          className="lv-rise flex h-11 lg:w-96 lg:shrink-0 lg:hover:border-brand-200 items-center gap-2.5 rounded-2xl border border-black/5 bg-white px-3.5 text-[15px] text-muted shadow-card active:bg-black/[0.03]"
+          className="lv-rise flex h-11 lg:w-96 lg:shrink-0 lg:hover:border-brand-200 items-center gap-2.5 rounded-2xl border border-ink/5 bg-surface px-3.5 text-[15px] text-muted shadow-card active:bg-ink/[0.03]"
           style={{ animationDelay: "30ms" }}
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -194,12 +194,12 @@ async function HomeContent() {
       {recent.length > 0 && (
         <section className="lv-rise flex flex-col gap-2" style={{ animationDelay: "120ms" }}>
           <h2 className="px-0.5 text-xs font-bold tracking-[0.08em] text-muted uppercase">{t.home.recent}</h2>
-          <ul className="flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-card">
+          <ul className="flex flex-col overflow-hidden rounded-2xl border border-ink/5 bg-surface shadow-card">
             {recent.map((n, i) => {
               const cls = Array.isArray(n.classes) ? n.classes[0] : n.classes;
               return (
-                <li key={n.id} className={`${i > 0 ? "border-t border-black/5" : ""} ${i >= 3 ? "hidden lg:block" : ""}`}>
-                  <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-black/[0.03] lg:gap-4 lg:px-5 lg:py-4 lg:hover:bg-black/[0.02]">
+                <li key={n.id} className={`${i > 0 ? "border-t border-ink/5" : ""} ${i >= 3 ? "hidden lg:block" : ""}`}>
+                  <Link href={`/note/${n.id}`} className="flex items-center gap-3 px-4 py-3 active:bg-ink/[0.03] lg:gap-4 lg:px-5 lg:py-4 lg:hover:bg-ink/[0.02]">
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: cls?.color ?? "#64748b" }} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">
@@ -270,7 +270,7 @@ function shortDay(iso: string, locale: Parameters<typeof intlLocale>[0], timeZon
 
 function Chevron() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0 text-black/25">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0 text-ink/25">
       <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );

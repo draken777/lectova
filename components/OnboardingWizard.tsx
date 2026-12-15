@@ -34,15 +34,15 @@ export default function OnboardingWizard() {
       <div className="flex items-center gap-3">
         <div className="flex flex-1 gap-1.5">
           {STEPS.map((_, i) => (
-            <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? "bg-brand-600" : "bg-black/[0.07]"}`} />
+            <span key={i} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? "bg-brand-600" : "bg-ink/[0.07]"}`} />
           ))}
         </div>
-        <button type="button" onClick={finish} className="text-sm font-semibold text-brand-600">
+        <button type="button" onClick={finish} className="text-sm font-semibold text-accent">
           {t.onboarding.skipAll}
         </button>
       </div>
       <div>
-        <p className="text-xs font-semibold tracking-wide text-brand-600 uppercase">{STEPS[step].hint}</p>
+        <p className="text-xs font-semibold tracking-wide text-accent uppercase">{STEPS[step].hint}</p>
         <h2 className="mt-1 text-xl font-bold text-ink">{STEPS[step].title}</h2>
       </div>
 

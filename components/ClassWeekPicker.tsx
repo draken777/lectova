@@ -35,14 +35,14 @@ export default function ClassWeekPicker({ classes, classId, weekNumber, topic, l
       onClick={() => toggle(which)}
       disabled={disabled}
       aria-expanded={open === which}
-      className="-mr-2 h-10 shrink-0 rounded-full px-3 text-sm font-semibold text-brand-600 active:bg-brand-50 disabled:opacity-60"
+      className="-mr-2 h-10 shrink-0 rounded-full px-3 text-sm font-semibold text-accent active:bg-brand-50 disabled:opacity-60"
     >
       {open === which ? t.common.done : t.snap.change}
     </button>
   );
 
   return (
-    <div className={`${card} flex flex-col divide-y divide-black/5`}>
+    <div className={`${card} flex flex-col divide-y divide-ink/5`}>
       <div className="flex flex-col gap-3 px-4 py-3">
         <div className="flex items-center gap-3">
           <span

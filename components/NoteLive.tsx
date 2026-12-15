@@ -20,7 +20,7 @@ export type NoteState = {
 // The markdown/formula renderer is big, so the browser only downloads it when the note
 // changes here (just generated, rewritten or edited). Otherwise the server's HTML is shown.
 const NoteView = dynamic(() => import("@/components/NoteView"), {
-  loading: () => <div className="h-64 animate-pulse rounded-2xl bg-black/[0.06]" />,
+  loading: () => <div className="h-64 animate-pulse rounded-2xl bg-ink/[0.06]" />,
 });
 
 const STUCK_AFTER_MS = 2 * 60 * 1000; // a processing note older than this probably died
@@ -148,7 +148,7 @@ export default function NoteLive({ noteId, initial, meta, classes, rendered }: P
         <textarea
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          className="min-h-[60vh] w-full rounded-2xl border border-black/10 bg-white p-4 font-mono text-sm leading-relaxed shadow-card outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
+          className="min-h-[60vh] w-full rounded-2xl border border-ink/10 bg-surface p-4 font-mono text-sm leading-relaxed shadow-card outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
         />
         {saveError && <p className={errorText}>{saveError}</p>}
         <div className="sticky bottom-3 flex gap-2">

@@ -56,7 +56,7 @@ export default function AddClassCard({ classCount, wide, tileOnDesktop }: { clas
       <button
         type="button"
         onClick={openSheet}
-        className={`flex w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-brand-200 bg-white/60 font-semibold text-brand-600 transition active:scale-[0.97] ${wide ? "h-14 flex-row" : "h-36"} ${tileOnDesktop ? "lg:h-40 lg:flex-col lg:hover:border-brand-300" : ""}`}
+        className={`flex w-full flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-brand-200 bg-surface/60 font-semibold text-accent transition active:scale-[0.97] ${wide ? "h-14 flex-row" : "h-36"} ${tileOnDesktop ? "lg:h-40 lg:flex-col lg:hover:border-brand-300" : ""}`}
       >
         <span className={`flex items-center justify-center rounded-xl bg-brand-50 text-2xl leading-none ${wide ? "h-8 w-8 text-xl" : "h-11 w-11"} ${tileOnDesktop ? "lg:h-11 lg:w-11 lg:text-2xl" : ""}`}>+</span>
         {t.classes.addShort}

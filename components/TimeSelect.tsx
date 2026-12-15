@@ -41,13 +41,13 @@ export default function TimeSelect({ value, onChange, label }: Props) {
         onClick={() => setOpen((o) => !o)}
         aria-label={label}
         aria-expanded={open}
-        className={`h-12 rounded-xl border bg-white px-4 text-center text-base font-semibold tabular-nums transition ${open ? "border-brand-500 ring-4 ring-brand-100" : "border-black/10"}`}
+        className={`h-12 rounded-xl border bg-surface px-4 text-center text-base font-semibold tabular-nums transition ${open ? "border-brand-500 ring-4 ring-brand-100" : "border-ink/10"}`}
       >
         {h}:{minute}
       </button>
 
       {open && (
-        <div className="absolute top-full left-0 z-20 mt-1 w-full min-w-[9rem] rounded-2xl border border-black/5 bg-white p-2 shadow-[0_16px_40px_-12px_rgb(25_24_39/0.3)]">
+        <div className="absolute top-full left-0 z-20 mt-1 w-full min-w-[9rem] rounded-2xl border border-ink/5 bg-surface p-2 shadow-[0_16px_40px_-12px_rgb(25_24_39/0.3)]">
           <div className="grid grid-cols-2 gap-1">
             <Column
               items={HOURS}

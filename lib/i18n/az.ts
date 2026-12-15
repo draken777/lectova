@@ -30,6 +30,13 @@ const az: Dict = {
     weekdays: ["B.e.", "Ç.a.", "Ç.", "C.a.", "C.", "Ş.", "B."],
     general: "Ümumi",
   },
+  theme: {
+    title: "Görünüş",
+    system: "Avto",
+    light: "Açıq",
+    dark: "Tünd",
+    hint: "Avto telefonunuzun açıq və ya tünd rejimini izləyir.",
+  },
   language: {
     appLanguage: "Tətbiqin dili",
     noteLanguage: "Qeydlərin dili",

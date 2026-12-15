@@ -63,7 +63,7 @@ export default function ClassMenu({ cls, noteCount }: { cls: ClassRow; noteCount
   }
 
   const row =
-    "flex h-14 w-full items-center gap-3 rounded-2xl px-4 text-left text-[16px] font-semibold transition active:bg-black/[0.04]";
+    "flex h-14 w-full items-center gap-3 rounded-2xl px-4 text-left text-[16px] font-semibold transition active:bg-ink/[0.04]";
 
   return (
     <>
@@ -71,7 +71,7 @@ export default function ClassMenu({ cls, noteCount }: { cls: ClassRow; noteCount
         type="button"
         onClick={() => go("menu")}
         aria-label={t.classes.options}
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted active:bg-black/5"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted active:bg-ink/5"
       >
         <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
           <circle cx="5" cy="12" r="2" />
@@ -127,7 +127,7 @@ export default function ClassMenu({ cls, noteCount }: { cls: ClassRow; noteCount
               type="button"
               disabled={busy}
               onClick={remove}
-              className="inline-flex h-12 flex-[2] items-center justify-center rounded-xl bg-red-600 px-5 font-semibold text-white shadow-sm transition hover:bg-red-700 active:scale-[0.98] disabled:opacity-60"
+              className="inline-flex h-12 flex-[2] items-center justify-center rounded-xl bg-red-600 px-5 font-semibold text-white shadow-sm transition hover:brightness-110 active:scale-[0.98] disabled:opacity-60"
             >
               {busy ? t.classes.deleting : t.common.delete}
             </button>

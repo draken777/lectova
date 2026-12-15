@@ -28,7 +28,7 @@ export default function IosInstallSheet({ ios, onClose }: { ios: boolean; onClos
 function Step({ n, icon, text }: { n: number; icon: React.ReactNode; text: string }) {
   return (
     <li className="flex items-center gap-3 rounded-2xl bg-paper p-3">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-card">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface text-accent shadow-card">
         {icon}
       </span>
       <span className="text-[15px] leading-snug text-ink">

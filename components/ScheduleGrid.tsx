@@ -96,7 +96,7 @@ export default function ScheduleGrid({ initial }: { initial?: { classes: ClassRo
       {classes.map((c) => (
         <section
           key={c.id}
-          className="flex flex-col gap-2 rounded-2xl border border-black/5 bg-white p-4 shadow-card"
+          className="flex flex-col gap-2 rounded-2xl border border-ink/5 bg-surface p-4 shadow-card"
           style={{ borderLeft: `6px solid ${c.color}` }}
         >
           <h3 className="font-semibold">
@@ -165,7 +165,7 @@ function AddSlotRow({
         type="button"
         onClick={submit}
         disabled={busy}
-        className="col-span-2 h-11 rounded-xl bg-brand-50 font-semibold text-brand-700 transition active:scale-[0.98] disabled:opacity-60"
+        className="col-span-2 h-11 rounded-xl bg-brand-50 font-semibold text-accent-strong transition active:scale-[0.98] disabled:opacity-60"
       >
         {busy ? t.common.adding : t.schedule.add}
       </button>

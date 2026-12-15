@@ -3,6 +3,7 @@ import SemesterForm from "@/components/SemesterForm";
 import ScheduleGrid from "@/components/ScheduleGrid";
 import LogoutButton from "@/components/LogoutButton";
 import LocaleSwitcher from "@/components/LocaleSwitcher";
+import ThemeSwitcher from "@/components/ThemeSwitcher";
 import InstallRow from "@/components/InstallRow";
 import { card } from "@/components/ui";
 import Skeleton from "@/components/Skeleton";
@@ -21,6 +22,11 @@ export default async function SettingsPage() {
       <section className="flex flex-col gap-2">
         <h2 className={sectionTitle}>{t.language.appLanguage}</h2>
         <LocaleSwitcher />
+      </section>
+      <section className="flex flex-col gap-2">
+        <h2 className={sectionTitle}>{t.theme.title}</h2>
+        <ThemeSwitcher />
+        <p className="px-1 text-xs text-muted">{t.theme.hint}</p>
       </section>
       <Suspense fallback={<Skeleton rows={3} />}>
         <SemesterAndSchedule />

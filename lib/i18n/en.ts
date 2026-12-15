@@ -21,6 +21,13 @@ const en = {
     weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
     general: "General",
   },
+  theme: {
+    title: "Appearance",
+    system: "Auto",
+    light: "Light",
+    dark: "Dark",
+    hint: "Auto follows your phone's light or dark setting.",
+  },
   language: {
     appLanguage: "App language",
     noteLanguage: "Write the notes in",

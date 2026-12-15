@@ -22,7 +22,7 @@ export default function NoteView({
   reveal?: boolean;
 }) {
   return (
-    <article className={`note-md ${reveal ? "lv-reveal" : "lv-rise"} ${hideTitle ? "[&>h1:first-child]:hidden" : ""} rounded-2xl border border-black/5 bg-white px-5 py-6 shadow-card`}>
+    <article className={`note-md ${reveal ? "lv-reveal" : "lv-rise"} ${hideTitle ? "[&>h1:first-child]:hidden" : ""} rounded-2xl border border-ink/5 bg-surface px-5 py-6 shadow-card`}>
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex, rehypeHighlight]}>
         {tidyMath(markdown)}
       </ReactMarkdown>

@@ -66,7 +66,7 @@ async function SharedNoteContent({ params }: { params: PageProps<"/s/[shareId]">
     return (
       <>
         {header}
-        <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-black/15 bg-white/60 px-6 py-10 text-center">
+        <div className="mt-6 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-ink/15 bg-surface/60 px-6 py-10 text-center">
           <span className="text-4xl">🔗</span>
           <p className="text-lg font-semibold">{t.notFound}</p>
           <p className="text-sm text-muted">{t.notFoundText}</p>
@@ -106,7 +106,7 @@ async function SharedNoteContent({ params }: { params: PageProps<"/s/[shareId]">
             <span aria-hidden>{note.class_emoji}</span>
             {note.class_name}
           </span>
-          <span className="rounded-full bg-black/[0.05] px-2.5 py-1 text-muted">{tAll.common.week(note.week_number)}</span>
+          <span className="rounded-full bg-ink/[0.05] px-2.5 py-1 text-muted">{tAll.common.week(note.week_number)}</span>
           <span className="ml-auto print:hidden">
             <LocaleSwitcher compact />
           </span>

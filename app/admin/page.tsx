@@ -100,7 +100,7 @@ async function AdminContent() {
 
       <section className="flex flex-col gap-2">
         <h2 className="px-1 text-xs font-semibold tracking-wider text-muted uppercase">Recent sign-ups</h2>
-        <ul className={`${card} divide-y divide-black/5 overflow-hidden`}>
+        <ul className={`${card} divide-y divide-ink/5 overflow-hidden`}>
           {recent.map((u) => (
             <li key={u.id} className="flex items-center gap-3 px-4 py-3 text-sm">
               <span className="min-w-0 flex-1">
@@ -118,7 +118,7 @@ async function AdminContent() {
 
       <section className="flex flex-col gap-2">
         <h2 className="px-1 text-xs font-semibold tracking-wider text-muted uppercase">Top users by notes</h2>
-        <ul className={`${card} divide-y divide-black/5 overflow-hidden`}>
+        <ul className={`${card} divide-y divide-ink/5 overflow-hidden`}>
           {top.length === 0 && <li className="px-4 py-3 text-sm text-muted">No notes yet.</li>}
           {top.map(([id, count], i) => (
             <li key={id} className="flex items-center gap-3 px-4 py-3 text-sm">

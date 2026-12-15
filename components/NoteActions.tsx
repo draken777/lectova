@@ -124,7 +124,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
     setError(null);
   };
   const row =
-    "flex w-full items-center gap-3 rounded-xl px-2 py-3.5 text-left text-[15.5px] font-semibold text-ink transition active:bg-black/[0.04] disabled:opacity-60";
+    "flex w-full items-center gap-3 rounded-xl px-2 py-3.5 text-left text-[15.5px] font-semibold text-ink transition active:bg-ink/[0.04] disabled:opacity-60";
   const pick = (m: Mode) => () => {
     setError(null);
     setMode(m);
@@ -160,7 +160,7 @@ export default function NoteActions({ note, classes, onEdit, onRegenerate, busy 
 
       {mode === "options" && (
         <Sheet title={t.note.options} onClose={close}>
-          <div className="-mx-2 -mt-2 flex flex-col divide-y divide-black/5">
+          <div className="-mx-2 -mt-2 flex flex-col divide-y divide-ink/5">
             <button type="button" className={row} onClick={() => { close(); onEdit(); }}>{t.note.edit}</button>
             <button type="button" className={row} onClick={pick("rename")}>{t.note.rename}</button>
             <button type="button" className={row} onClick={pick("move")}>{t.note.moveLong}</button>
