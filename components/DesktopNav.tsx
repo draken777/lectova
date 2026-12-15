@@ -10,6 +10,7 @@ export default function DesktopNav() {
   const path = usePathname();
   const links = [
     { href: "/library", label: t.auth.home, active: path === "/library" || path.startsWith("/class") || path.startsWith("/note") },
+    { href: "/groups", label: t.groups.title, active: path.startsWith("/groups") },
     { href: "/search", label: t.search.title, active: path === "/search" },
     { href: "/settings", label: t.home.settings, active: path === "/settings" },
   ];

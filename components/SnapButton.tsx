@@ -1,12 +1,13 @@
 import Link from "next/link";
 
-/** Big floating "Snap" button. Pass classId to file the photo into that class. */
-export default function SnapButton({ classId, label }: { classId?: string; label: string }) {
-  const href = classId ? `/snap?classId=${classId}` : "/snap";
+/** Big floating "Snap" button. Pass classId to file the photo into that class, groupId to post it to a group. */
+export default function SnapButton({ classId, groupId, label }: { classId?: string; groupId?: string; label: string }) {
+  const href = classId ? `/snap?classId=${classId}` : groupId ? `/snap?groupId=${groupId}` : "/snap";
+  const specific = Boolean(classId || groupId);
   return (
     <div
       // Wide screens: the top bar already has Snap, so only the class-specific button stays (bottom right).
-      className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-4 pb-5 ${classId ? "lg:justify-end lg:px-8" : "lg:hidden"}`}
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-20 flex justify-center px-4 pb-5 ${specific ? "lg:justify-end lg:px-8" : "lg:hidden"}`}
       style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
     >
       {/* prefetch: the Snap page (with your classes) is loaded in the background, so the tap opens it at once. */}
