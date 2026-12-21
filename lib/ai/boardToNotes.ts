@@ -119,23 +119,7 @@ export async function boardToNotes(input: BoardToNotesInput): Promise<BoardToNot
       messages: [{ role: "user", content }],
     });
   } catch (error) {
-    if (error instanceof Anthropic.AuthenticationError) {
-      throw new FriendlyAIError("badKey");
-    }
-    if (error instanceof Anthropic.RateLimitError) {
-      throw new FriendlyAIError("busy");
-    }
-    if (error instanceof Anthropic.APIConnectionTimeoutError) {
-      throw new FriendlyAIError("timeout");
-    }
-    if (error instanceof Anthropic.APIError) {
-      const msg = String(error.message).toLowerCase();
-      if (error.status === 400 && msg.includes("credit")) {
-        throw new FriendlyAIError("noCredit");
-      }
-      throw new FriendlyAIError("apiError", String(error.status ?? "?"));
-    }
-    throw new FriendlyAIError("unreachable");
+    throw toFriendlyError(error);
   }
 
   if (response.stop_reason === "refusal") {
@@ -150,4 +134,17 @@ export async function boardToNotes(input: BoardToNotesInput): Promise<BoardToNot
   if (!markdown) throw new FriendlyAIError("empty");
 
   return { markdown, title: parseTitle(markdown) };
+}
+
+/** Turns an Anthropic SDK error into a FriendlyAIError the routes can translate. Shared with exam mode. */
+export function toFriendlyError(error: unknown): FriendlyAIError {
+  if (error instanceof Anthropic.AuthenticationError) return new FriendlyAIError("badKey");
+  if (error instanceof Anthropic.RateLimitError) return new FriendlyAIError("busy");
+  if (error instanceof Anthropic.APIConnectionTimeoutError) return new FriendlyAIError("timeout");
+  if (error instanceof Anthropic.APIError) {
+    const msg = String(error.message).toLowerCase();
+    if (error.status === 400 && msg.includes("credit")) return new FriendlyAIError("noCredit");
+    return new FriendlyAIError("apiError", String(error.status ?? "?"));
+  }
+  return new FriendlyAIError("unreachable");
 }

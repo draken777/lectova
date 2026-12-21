@@ -107,6 +107,24 @@ async function ClassContent({ params }: { params: PageProps<"/class/[classId]">[
         <ClassMenu cls={c} noteCount={notes.length} />
       </div>
 
+      {notes.some((n) => n.status === "ready") && (
+        <Link
+          href={`/exam?class=${c.id}`}
+          className="flex items-center gap-3 rounded-2xl border border-ink/5 bg-surface px-4 py-3 shadow-card active:bg-ink/[0.03] lg:max-w-md lg:hover:border-brand-200"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-xl" aria-hidden>
+            🎯
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">{t.exam.classButton}</span>
+            <span className="block truncate text-xs text-muted">{t.exam.homeText}</span>
+          </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden className="shrink-0 text-ink/25">
+            <path d="M9 5l7 7-7 7" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </Link>
+      )}
+
       {notesRes.error && (
         <p className="rounded-2xl bg-red-50 p-4 text-sm text-red-700">
           {t.classPage.loadError}

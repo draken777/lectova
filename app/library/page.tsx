@@ -264,6 +264,22 @@ async function HomeContent() {
           </span>
           <Chevron />
         </Link>
+        {total > 0 && (
+          <Link
+            href="/exam"
+            className="lv-rise flex items-center gap-3 rounded-2xl border border-ink/5 bg-surface px-4 py-3 shadow-card active:bg-ink/[0.03] lg:hover:border-brand-200"
+            style={{ animationDelay: `${280 + Math.min(classes.length, 8) * 50}ms` }}
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-xl" aria-hidden>
+              🎯
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{t.exam.title}</span>
+              <span className="block truncate text-xs text-muted">{t.exam.homeText}</span>
+            </span>
+            <Chevron />
+          </Link>
+        )}
       </section>
 
       {total === 0 && (

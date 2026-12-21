@@ -114,7 +114,7 @@ Target by the final: **50+ sign-ups, 20+ weekly active users, 200+ notes.**
       with the share link — the most powerful way to get users
 
 ### Days 6–7 — Exam mode (the second "wow" + reason to come back)
-- [ ] `/api/exam` + exam page: summary by week, formula sheet, practice questions with hidden answers
+- [x] `/api/exam` + exam page: summary by week, formula sheet, practice questions with hidden answers
 - [ ] Announce it: "Finals coming? Exam mode turns your board photos into practice questions"
 
 > Prompt 8: "Build Exam mode from PRODUCT_SPEC F8 and TECH_SPEC §8."
