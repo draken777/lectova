@@ -43,8 +43,12 @@ async function AdminContent() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  // Confirmed emails only, so nobody can sign up with an admin's address before it's verified.
-  if (!user?.email || !user.email_confirmed_at || !adminEmails().includes(user.email.toLowerCase())) notFound();
+  // Google sign-in only. With "Confirm email" off in Supabase, a password account's email is never
+  // checked, so anyone could sign up with an admin's address. Google proves who owns it.
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const viaGoogle = claimsData?.claims.amr?.some((m) => (typeof m === "string" ? m : m.method) === "oauth");
+  const googleEmail = user?.identities?.find((i) => i.provider === "google")?.identity_data?.email;
+  if (!viaGoogle || typeof googleEmail !== "string" || !adminEmails().includes(googleEmail.toLowerCase())) notFound();
 
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
     return <p className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">Add SUPABASE_SERVICE_ROLE_KEY in Vercel to see stats.</p>;

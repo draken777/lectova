@@ -59,9 +59,11 @@ The app runs even before `.env.local` is filled in (pages are placeholders for n
 4. **Authentication → URL Configuration**: Site URL = `http://localhost:3000` for now (your Vercel URL
    after deploying). Add both to **Redirect URLs** as `http://localhost:3000/**` and
    `https://<your-app>.vercel.app/**`.
-5. Optional, for a faster demo: **Authentication → Sign In / Providers → Email** → turn off
+5. **Do this before sharing the app: Authentication → Sign In / Providers → Email** → turn off
    "Confirm email". Then sign up logs you straight in. (Supabase's built-in email sender only
-   sends a few emails per hour, so this also avoids hitting that limit on launch day.)
+   sends a few emails per hour. With confirmation on, the next student sees "email rate limit exceeded".
+   To keep confirmation on, set up custom SMTP instead.) `/admin` only opens after signing in with Google,
+   because password emails are then unchecked.
 
 ### Google sign-in
 

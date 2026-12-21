@@ -85,6 +85,7 @@ const en = {
     passwordShort: "Password must be at least 6 characters.",
     emailTaken: "This email already has an account. Log in instead.",
     signupFailed: "Sign up failed. Please try again.",
+    emailLimit: "We can't send confirmation emails right now. Tap “Continue with Google” above to sign up instantly.",
     checkEmail: "Almost done! Check your email and tap the link to confirm your account.",
   },
   home: {

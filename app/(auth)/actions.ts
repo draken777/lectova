@@ -46,6 +46,10 @@ export async function signup(_prev: AuthState, formData: FormData): Promise<Auth
     if (error.code === "user_already_exists") {
       return { error: t.emailTaken };
     }
+    // Supabase's email sender hit its hourly limit. Google sign-in sends no email, so it still works.
+    if (error.code === "over_email_send_rate_limit") {
+      return { error: t.emailLimit };
+    }
     return { error: error.message || t.signupFailed };
   }
   // If email confirmation is turned off in Supabase, we get a session right away.
