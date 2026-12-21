@@ -94,6 +94,7 @@ const az: Dict = {
     passwordShort: "Şifrə ən azı 6 simvol olmalıdır.",
     emailTaken: "Bu e-poçtla artıq hesab var. Daxil olun.",
     signupFailed: "Qeydiyyat alınmadı. Yenidən cəhd edin.",
+    emailLimit: "Hazırda təsdiq e-poçtu göndərə bilmirik. Dərhal qeydiyyatdan keçmək üçün yuxarıdakı “Google ilə davam et” düyməsinə toxunun.",
     checkEmail: "Az qaldı! E-poçtunuzu yoxlayın və hesabı təsdiqləmək üçün linkə toxunun.",
   },
   home: {
